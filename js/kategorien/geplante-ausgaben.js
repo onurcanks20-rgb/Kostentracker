@@ -186,6 +186,7 @@ Kostentracker.module({
             const liste = context.repository.view["Geplante Ausgaben"] || [];
             const idx = liste.findIndex(e => String(e.id) === String(id));
             if (idx < 0) return;
+            if (!confirm("Geplante Ausgabe wirklich löschen?")) return;
             dependencies.beginUndoDelete("Geplante Ausgabe gelöscht");
             liste.splice(idx, 1);
             if (dependencies.speichern() === false) return;
@@ -416,7 +417,7 @@ Kostentracker.module({
                         <button type="button" class="alltag-row-open" aria-label="Details anzeigen" aria-expanded="${offen}" onclick="event.stopPropagation();toggleGeplantDetails('${e.id}')"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#alltag-chevron"></use></svg></button>
                         <div class="actions" style="display:flex;gap:5px;">
                             <button class="edit" onclick="event.stopPropagation();startEditGeplanteAusgabe('${String(e.id)}')" aria-label="Bearbeiten"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-edit"></use></svg></button>
-                            <button class="delete" onclick="event.stopPropagation();deleteGeplanteAusgabe('${String(e.id)}')" aria-label="Löschen"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg></button>
+                            <button class="delete" data-swipe-confirm="true" onclick="event.stopPropagation();deleteGeplanteAusgabe('${String(e.id)}')" aria-label="Löschen"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg></button>
                         </div>
                       </div>
                       ${e.wiederholung==='monatlich'||e.wiederholung==='jaehrlich'?dependencies.recurringSummary(e):''}

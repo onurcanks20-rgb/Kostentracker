@@ -109,6 +109,7 @@ return { aktiv, investieren, sparenPlan, gesamt: dependencies.rundeCent(investie
             const liste = context.repository.view["Sparen & Investieren"] || [];
             const idx = liste.findIndex(e => String(e.id) === String(id));
             if (idx < 0) return;
+            if (!confirm("Spar-/Investment-Eintrag wirklich löschen?")) return;
             dependencies.beginUndoDelete("Spar-/Investment-Eintrag gelöscht");
             liste.splice(idx, 1);
             if (dependencies.speichern() === false) return;
@@ -224,7 +225,7 @@ return { aktiv, investieren, sparenPlan, gesamt: dependencies.rundeCent(investie
                         <button type="button" class="alltag-row-open" aria-label="Details anzeigen" aria-expanded="${offen}" onclick="event.stopPropagation();toggleSparenDetails('${e.id}')"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#alltag-chevron"></use></svg></button>
                         <div class="actions" style="display:flex;gap:5px;">
                             <button class="edit" onclick="event.stopPropagation();startEditSparenInvestieren('${String(e.id)}')" aria-label="Bearbeiten"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-edit"></use></svg></button>
-                            <button class="delete" onclick="event.stopPropagation();deleteSparenInvestieren('${String(e.id)}')" aria-label="Löschen"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg></button>
+                            <button class="delete" data-swipe-confirm="true" onclick="event.stopPropagation();deleteSparenInvestieren('${String(e.id)}')" aria-label="Löschen"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg></button>
                         </div>
                       </div>
                       ${dependencies.recurringSummary(e,dependencies.recurringSavingsReference(e,z.start))}
