@@ -29,7 +29,7 @@ Kostentracker.module({
     "parseISODate",
     "renderHomeUebersicht",
     "renderRecentAusgaben",
-    "show",
+    "show", "goHome",
     "versicherungsZahlungenImZeitraum",
     "importedEntryTime"
   ],
@@ -99,9 +99,433 @@ var testServerBusy = false, testServerTimer = null, testServerPending = false;
 const TEST_SERVER_URL = 'https://kostentracker.onurcanks20.workers.dev';
 var serverBackupRequired=false, serverRestorePromptSeen=false, serverLastStatus='';
 let serverSyncRevision=0,serverSyncedRevision=-1,serverSyncConfirmed=false,serverSyncError=false;
+const authNode = id=>document.getElementById(id);
+const LOGIN_MODE_KEY = 'kostenApp_welcome_seen';
+const PASSWORD_PROMPT_KEY = 'kostenApp_offer_password';
+let serverLoginName=testServerConfig.loginName||testServerBoundUser;
+let passwordSet = null, returnHomeAfterSignIn = false;
+
+let deviceReportsToken='',deviceReportAt=0,devicesAvailable=false;
+
+function currentDeviceIdentity() {
+  let id=storageV2().status().deviceId;
+  if(!id){
+    try{id=localStorage.getItem('kostenApp_device_id');}catch{}
+    if(!id){id=crypto.randomUUID();try{localStorage.setItem('kostenApp_device_id',id);}catch{}}
+  }
+  const agent=navigator.userAgent||'';
+  const platform=/iPhone/i.test(agent)?'iPhone':/iPad/i.test(agent)||/Macintosh/i.test(agent)&&navigator.maxTouchPoints>1?'iPad':/Android/i.test(agent)?'Android':/Windows/i.test(agent)?'Windows-PC':/Macintosh|Mac OS/i.test(agent)?'Mac':/Linux/i.test(agent)?'Linux':'Gerät';
+  const browser=/Edg\//.test(agent)?'Edge':/Firefox\//.test(agent)?'Firefox':/CriOS|Chrome\//.test(agent)?'Chrome':/Safari\//.test(agent)?'Safari':'App';
+  return {id,name:platform+' · '+browser};
+}
+
+async function currentDeviceSubscription() {
+  try{
+    const registration=await navigator.serviceWorker?.getRegistration();
+    return await registration?.pushManager?.getSubscription() || null;
+  }catch{return null;}
+}
+
+async function reportCurrentDevice(force=false) {
+  const token=testServerConfig.token;
+  if(!devicesAvailable||!token?.startsWith('kt2_'))return;
+  if(!force&&deviceReportsToken===token&&Date.now()-deviceReportAt<300000)return;
+  const subscription=await currentDeviceSubscription();
+  const device={...currentDeviceIdentity(),endpoint:subscription?.endpoint};
+  await testServerRequest('/api/auth/device',{device});
+  deviceReportsToken=token;deviceReportAt=Date.now();
+}
+
+function finishLocalLogout(message) {
+  clearTimeout(testServerTimer);testServerTimer=null;testServerPending=false;
+  deviceReportsToken='';deviceReportAt=0;
+  serverBackupRequired=false;serverSyncConfirmed=false;serverSyncError=false;
+  serverLastStatus='';returnHomeAfterSignIn=false;
+  expireServerSession();
+  for(const id of ['serverDevicesDialog','serverRestoreDialog'])dependencies.closeAccessibleDialog(id);
+  serverStatus(message||'Auf diesem Gerät abgemeldet. Deine Buchungen bleiben auf diesem Gerät gespeichert.');
+}
+
+async function logoutCurrentDevice() {
+  if(testServerBusy||!testServerConfig.token)return;
+  if(!confirm('Auf diesem Gerät abmelden?\n\nDeine Buchungen und noch nicht übertragenen Änderungen bleiben auf diesem Gerät gespeichert.'))return;
+  testServerBusy=true;updateServerLoginControls();
+  let signedOut=false;
+  try{
+    if(navigator.onLine!==false){
+      await reportCurrentDevice(true);
+      await testServerRequest('/api/auth/logout',{});
+    }
+    signedOut=true;
+  }catch(error){
+    if(error.status===401)signedOut=true;
+    else serverStatus('Abmelden fehlgeschlagen: '+error.message);
+  }finally{testServerBusy=false;updateServerLoginControls();}
+  if(signedOut){
+    finishLocalLogout(navigator.onLine===false?'Auf diesem Gerät abgemeldet. Die Serversitzung konnte offline nicht beendet werden.':undefined);
+    const subscription=await currentDeviceSubscription();
+    if(subscription)await withPushTimeout(subscription.unsubscribe(),5000,'Push-Abmeldung dauert länger.').catch(()=>{});
+  }
+}
+
+function deviceDate(timestamp) {
+  return new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short'}).format(new Date(timestamp));
+}
+
+async function renderAccountDevices() {
+  const host=authNode('serverDevicesList');
+  const result=await testServerRequest('/api/auth/devices');
+  if(!authNode('serverDevicesDialog').open)return;
+  host.replaceChildren();
+  const entries=Array.isArray(result.devices)?result.devices:[];
+  if(!entries.length){
+    const empty=document.createElement('p');empty.className='settings-note';
+    empty.textContent='Hier erscheinen deine Geräte, sobald du dich mit deinem Passwort anmeldest.';
+    host.appendChild(empty);
+  }
+  for(const device of entries){
+    const card=document.createElement('article');card.className='settings-page-card';
+    const title=document.createElement('h3');title.textContent=device.name+(device.current?' · Dieses Gerät':'');
+    const details=document.createElement('p');details.className='settings-note';
+    details.textContent=device.lastSeen?'Zuletzt aktiv · '+deviceDate(device.lastSeen):'Geräteangaben werden beim nächsten Öffnen aktualisiert.';
+    const button=document.createElement('button');button.type='button';button.className='neutral-button';
+    button.textContent=device.current?'Dieses Gerät abmelden':'Abmelden';
+    button.addEventListener('click',()=>device.current?logoutCurrentDevice():revokeAccountDeviceFromUI(device));
+    card.append(title,details,button);host.appendChild(card);
+  }
+}
+
+async function openServerDevices() {
+  if(testServerBusy||!testServerConfig.token||!devicesAvailable)return;
+  authNode('serverDevicesError').textContent='Geräte werden geladen …';
+  authNode('serverDevicesList').replaceChildren();
+  if(!dependencies.openAccessibleDialog('serverDevicesDialog','serverDevicesTitle'))return;
+  testServerBusy=true;updateServerLoginControls();
+  try{await reportCurrentDevice(true);await renderAccountDevices();authNode('serverDevicesError').textContent='';}
+  catch(error){authNode('serverDevicesError').textContent=error.message;}
+  finally{
+    testServerBusy=false;updateServerLoginControls();
+    if(!authNode('serverDevicesDialog').open&&testServerPending){testServerPending=false;scheduleTestServerSync();}
+  }
+}
+
+async function revokeAccountDeviceFromUI(device) {
+  if(testServerBusy)return;
+  if(!confirm(device.name+' abmelden? Auf diesem Gerät ist danach eine erneute Anmeldung nötig.'))return;
+  const dialog=authNode('serverDevicesDialog');
+  testServerBusy=true;dialog.dataset.busy='true';updateServerLoginControls();
+  authNode('serverDevicesError').textContent='Gerät wird abgemeldet …';
+  let current=false;
+  try{
+    const result=await testServerRequest('/api/auth/devices/revoke',{id:device.id});
+    current=!!result.current;
+    if(!current){await renderAccountDevices();authNode('serverDevicesError').textContent='Gerät abgemeldet.';}
+  }catch(error){authNode('serverDevicesError').textContent=error.message;}
+  finally{testServerBusy=false;dialog.dataset.busy='false';updateServerLoginControls();}
+  if(current)finishLocalLogout();
+}
+
+function updateLoginMode() {
+  const signedIn=!!testServerConfig.token;
+  const usePassword=authNode('serverLoginMode')?.value==='password';
+  authNode('serverCredentials')?.classList.toggle('hidden',signedIn);
+  authNode('serverUserField')?.classList.toggle('hidden',!usePassword);
+  const field=authNode('testServerToken'), label=authNode('testServerTokenLabel');
+  if(label)label.textContent=usePassword?'Passwort':'Persönlicher Zugangscode';
+  if(field) {
+    field.autocomplete=usePassword?'current-password':'off';
+    field.placeholder=usePassword?'Passwort eingeben':'Persönlichen Zugangscode einfügen';
+  }
+  const user=authNode('serverLoginUser');
+  if(user&&serverLoginName&&document.activeElement!==user)user.value=serverLoginName;
+  const account=authNode('serverSignedInUser');
+  if(account)account.textContent=serverLoginName?'Zugangsname · '+serverLoginName:'';
+  const logout=authNode('serverLogoutButton'), devices=authNode('serverDevicesButton');
+  if(logout)logout.disabled=testServerBusy;
+  if(devices)devices.disabled=testServerBusy||!devicesAvailable;
+  const nameButton=authNode('serverUsernameButton');
+  if(nameButton)nameButton.disabled=testServerBusy||passwordSet===null;
+  const passwordButton=authNode('serverPasswordButton');
+  if(passwordButton){
+    passwordButton.textContent=passwordSet?'Passwort ändern':'Zugang einrichten';
+    passwordButton.disabled=testServerBusy||passwordSet===null;
+  }
+}
+
+function clearLoginInput() {
+  const field=authNode('testServerToken');
+  if(field){field.value='';field.type='password';}
+  const reveal=authNode('testServerReveal');
+  if(reveal)reveal.textContent='Anzeigen';
+}
+
+function changeLoginMode() {
+  clearLoginInput();
+  updateLoginMode();
+}
+
+function continueWelcome(signIn) {
+  try {localStorage.setItem(LOGIN_MODE_KEY,'1');} catch {}
+  dependencies.closeAccessibleDialog('serverWelcomeDialog');
+  if(signIn){returnHomeAfterSignIn=true;openServerSettings();}
+}
+
+function offerInitialSignIn() {
+  if(testServerConfig.token||document.visibilityState==='hidden')return;
+  try {if(localStorage.getItem(LOGIN_MODE_KEY))return;} catch {}
+  dependencies.openAccessibleDialog('serverWelcomeDialog','serverWelcomeTitle');
+}
+
+function rememberPasswordOffer(enabled) {
+  try {
+    if(enabled)sessionStorage.setItem(PASSWORD_PROMPT_KEY,'1');
+    else sessionStorage.removeItem(PASSWORD_PROMPT_KEY);
+  } catch {}
+}
+
+function offerPasswordIfReady() {
+  if(!testServerConfig.token||passwordSet!==false||serverBackupRequired||testServerBusy)return;
+  try {if(!sessionStorage.getItem(PASSWORD_PROMPT_KEY))return;} catch {return;}
+  return openServerPassword();
+}
+
+function openServerPassword() {
+  if(!testServerConfig.token||passwordSet===null||testServerBusy)return;
+  const existing=passwordSet;
+  authNode('serverPasswordForm').reset();
+  authNode('serverPasswordError').textContent='';
+  authNode('serverPasswordTitle').textContent=existing?'Passwort ändern':'Zugang einrichten';
+  authNode('serverPasswordUsernameRow').hidden=existing;
+  authNode('serverPasswordUsername').disabled=existing;
+  authNode('serverPasswordUsername').required=!existing;
+  authNode('serverPasswordUsername').value=serverLoginName||testServerBoundUser||'';
+  authNode('serverPasswordUser').hidden=!existing;
+  authNode('serverPasswordSave').textContent=existing?'Passwort speichern':'Speichern und weiter';
+  authNode('serverPasswordCurrentRow').hidden=!existing;
+  authNode('serverPasswordCurrent').required=existing;
+  authNode('serverPasswordCancel').textContent=existing?'Abbrechen':'Später';
+  authNode('serverPasswordUser').textContent='Zugangsname · '+serverLoginName;
+  return dependencies.openAccessibleDialog('serverPasswordDialog','serverPasswordTitle');
+}
+
+function closeServerPassword() {
+  if(testServerBusy)return;
+  rememberPasswordOffer(false);
+  authNode('serverPasswordForm').reset();
+  dependencies.closeAccessibleDialog('serverPasswordDialog');
+  finishWelcomeSignIn();
+}
+
+function finishWelcomeSignIn() {
+  if(!returnHomeAfterSignIn)return;
+  returnHomeAfterSignIn=false;
+  if(!authNode('serverSettingsView')?.classList.contains('hidden'))dependencies.goHome();
+}
+
+function applyRemoteAuth(remote) {
+  bindTestServerUser(remote);
+  if(remote.devicesVersion!==undefined)devicesAvailable=remote.devicesVersion===1;
+  serverLoginName=remote.loginName||remote.userId;
+  if(testServerConfig.token&&testServerConfig.loginName!==serverLoginName){
+    testServerConfig={...testServerConfig,loginName:serverLoginName};
+    localStorage.setItem('kostenApp_server',JSON.stringify(testServerConfig));
+  }
+  passwordSet=remote.authVersion===2 ? remote.passwordSet===true : null;
+}
+
+function storeServerSession(remote, token) {
+  applyRemoteAuth(remote);
+  const config={token,userId:remote.userId,loginName:serverLoginName};
+  localStorage.setItem('kostenApp_server',JSON.stringify(config));
+  testServerConfig=config;
+  clearLoginInput();
+}
+
+function expireServerSession() {
+  const oldToken=testServerConfig.token;
+  const hadPassword=passwordSet!==false||oldToken?.startsWith('kt2_');
+  testServerConfig={};
+  try {localStorage.removeItem('kostenApp_server');} catch {}
+  passwordSet=null;
+  rememberPasswordOffer(false);
+  if(authNode('serverLoginMode'))authNode('serverLoginMode').value=hadPassword?'password':'code';
+  clearLoginInput();
+  updateServerLoginControls();
+}
+
+const PASSWORD_ITERATIONS=600000;
+
+function passwordProofBytes(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+async function derivePasswordProof(password, parameters) {
+  if(!crypto?.subtle)throw new Error('Bitte die App über HTTPS öffnen.');
+  if(parameters.authVersion!==2||parameters.iterations!==PASSWORD_ITERATIONS||!/^p2_[A-Za-z0-9_-]{22}$/.test(parameters.salt))throw new Error('Bitte zuerst den neuen Hauptserver-Worker bereitstellen.');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const derived=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:PASSWORD_ITERATIONS,
+    salt:new TextEncoder().encode('kostentracker-password-v2:'+parameters.salt)},key,256);
+  return passwordProofBytes(derived);
+}
+
+function openServerRecovery() {
+  if(testServerBusy)return;
+  authNode('serverRecoveryForm').reset();
+  authNode('serverRecoveryError').textContent='';
+  dependencies.openAccessibleDialog('serverRecoveryDialog','serverRecoveryTitle');
+}
+
+function closeServerRecovery() {
+  if(testServerBusy)return;
+  authNode('serverRecoveryForm').reset();
+  dependencies.closeAccessibleDialog('serverRecoveryDialog');
+}
+
+async function submitServerRecovery(event) {
+  event.preventDefault();
+  if(testServerBusy)return;
+  const form=authNode('serverRecoveryForm'), dialog=authNode('serverRecoveryDialog');
+  const error=authNode('serverRecoveryError');
+  const code=authNode('serverRecoveryCode').value.trim();
+  const password=authNode('serverRecoveryNew').value;
+  error.textContent='';
+  if(code.length<32||code.length>256){error.textContent='Bitte den vollständigen ursprünglichen Zugangscode eingeben.';return;}
+  if(!password||[...password].length>256){error.textContent='Bitte ein Passwort mit 1 bis 256 Zeichen eingeben.';return;}
+  if(password!==authNode('serverRecoveryRepeat').value){error.textContent='Die neuen Passwörter stimmen nicht überein.';return;}
+  if(password===code){error.textContent='Wähle ein anderes Passwort als den Zugangscode.';return;}
+  testServerBusy=true;dialog.dataset.busy='true';
+  for(const control of form.elements)control.disabled=true;
+  updateServerLoginControls();
+  error.textContent='Zugang wird geprüft …';
+  let saved=false;
+  try{
+    const parameters=await testServerRequest('/api/auth/recovery-info',{expectedUserId:testServerBoundUser},code);
+    if(testServerBoundUser&&parameters.userId!==testServerBoundUser)throw new Error('Der Code gehört zu einem anderen Konto.');
+    error.textContent='Neues Passwort wird vorbereitet …';
+    const newProof=await derivePasswordProof(password,parameters);
+    const remote=await testServerRequest('/api/auth/recover',{
+      expectedUserId:parameters.userId,generation:parameters.generation,salt:parameters.salt,newProof,device:currentDeviceIdentity()
+    },code);
+    storeServerSession(remote,remote.sessionToken);
+    rememberPasswordOffer(false);
+    serverStatus('Dein Passwort wurde zurückgesetzt. Dein Zugangsname ist '+serverLoginName+'.');
+    error.textContent='';saved=true;
+  }catch(e){error.textContent=e.message;}
+  finally{
+    testServerBusy=false;dialog.dataset.busy='false';
+    for(const control of form.elements)control.disabled=false;
+    updateServerLoginControls();renderHomeSyncStatus();
+  }
+  if(saved){
+    closeServerRecovery();
+    await syncTestServer(true);
+  }else if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+}
+
+function openServerUsername() {
+  if(!testServerConfig.token||passwordSet===null||testServerBusy)return;
+  authNode('serverUsernameForm').reset();
+  authNode('serverUsernameNew').value=serverLoginName||testServerBoundUser||'';
+  authNode('serverUsernameError').textContent='';
+  authNode('serverUsernamePasswordRow').hidden=!passwordSet;
+  authNode('serverUsernamePassword').required=passwordSet;
+  dependencies.openAccessibleDialog('serverUsernameDialog','serverUsernameTitle');
+}
+
+function closeServerUsername() {
+  if(testServerBusy)return;
+  authNode('serverUsernameForm').reset();
+  dependencies.closeAccessibleDialog('serverUsernameDialog');
+}
+
+async function submitServerUsername(event) {
+  event.preventDefault();
+  if(testServerBusy||!testServerConfig.token||passwordSet===null)return;
+  const form=authNode('serverUsernameForm'), dialog=authNode('serverUsernameDialog');
+  const error=authNode('serverUsernameError');
+  const username=authNode('serverUsernameNew').value.trim();
+  const password=authNode('serverUsernamePassword').value;
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/.test(username)){
+    error.textContent='Verwende 3 bis 40 Zeichen: Buchstaben, Zahlen, Punkt, Bindestrich oder Unterstrich.';return;
+  }
+  testServerBusy=true;dialog.dataset.busy='true';
+  for(const control of form.elements)control.disabled=true;
+  updateServerLoginControls();
+  error.textContent='Zugangsname wird gespeichert …';
+  let saved=false;
+  try{
+    const parameters=passwordSet?await testServerRequest('/api/auth/parameters'):null;
+    const currentProof=passwordSet?await derivePasswordProof(password,parameters):undefined;
+    const remote=await testServerRequest('/api/auth/username',{username,currentProof});
+    applyRemoteAuth(remote);
+    serverStatus('Dein Zugangsname wurde gespeichert.');
+    error.textContent='';saved=true;
+  }catch(e){error.textContent=e.message;}
+  finally{
+    testServerBusy=false;dialog.dataset.busy='false';
+    for(const control of form.elements)control.disabled=false;
+    updateServerLoginControls();renderHomeSyncStatus();
+    if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+  }
+  if(saved)closeServerUsername();
+}
+
+async function submitServerPassword(event) {
+  event.preventDefault();
+  if(testServerBusy||!testServerConfig.token||passwordSet===null)return;
+  const error=authNode('serverPasswordError');
+  error.textContent='';
+  const newPassword=authNode('serverPasswordNew').value;
+  const currentPassword=authNode('serverPasswordCurrent').value;
+  const username=passwordSet?undefined:authNode('serverPasswordUsername').value.trim();
+  if(username!==undefined&&!/^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/.test(username)){
+    error.textContent='Verwende für den Zugangsnamen 3 bis 40 Zeichen: Buchstaben, Zahlen, Punkt, Bindestrich oder Unterstrich.';return;
+  }
+  if(!newPassword){error.textContent='Bitte ein Passwort eingeben.';return;}
+  if([...newPassword].length>256){error.textContent='Verwende höchstens 256 Zeichen.';return;}
+  if(passwordSet&&newPassword===currentPassword){error.textContent='Wähle ein anderes Passwort als bisher.';return;}
+  if(!passwordSet&&newPassword===testServerConfig.token){error.textContent='Wähle ein anderes Passwort als den Zugangscode.';return;}
+  if(newPassword!==authNode('serverPasswordRepeat').value){error.textContent='Die neuen Passwörter stimmen nicht überein.';return;}
+
+  const dialog=authNode('serverPasswordDialog');
+  const form=authNode('serverPasswordForm');
+  testServerBusy=true;
+  dialog.dataset.busy='true';
+  for(const control of form.elements)control.disabled=true;
+  updateServerLoginControls();
+  let saved=false;
+  try {
+    error.textContent='Passwort wird vorbereitet …';
+    const parameters=await testServerRequest('/api/auth/parameters');
+    const currentProof=passwordSet?await derivePasswordProof(currentPassword,parameters):undefined;
+    const salt='p2_'+passwordProofBytes(crypto.getRandomValues(new Uint8Array(16)));
+    const newProof=await derivePasswordProof(newPassword,{...parameters,salt});
+    const remote=await testServerRequest('/api/auth/password',{currentProof,newProof,salt,username,device:currentDeviceIdentity()});
+    error.textContent='';
+    storeServerSession(remote,remote.sessionToken);
+    rememberPasswordOffer(false);
+    serverStatus(username===undefined?'Dein Passwort wurde gespeichert.':'Dein Zugang wurde eingerichtet. Dein Zugangsname ist '+serverLoginName+'.');
+    saved=true;
+  }catch(e){
+    error.textContent=e.status===401?'Bitte melde dich erneut an.':e.message;
+  }finally{
+    dialog.dataset.busy='false';
+    for(const control of form.elements)control.disabled=false;
+    testServerBusy=false;
+    updateServerLoginControls();
+    renderHomeSyncStatus();
+    if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+  }
+  if(saved){
+    if(username!==undefined)returnHomeAfterSignIn=true;
+    closeServerPassword();
+  }
+}
+
 function updateServerLoginControls() {
+  updateLoginMode();
   const token=document.getElementById('testServerToken'),button=document.getElementById('serverLoginButton');
-  if(button){button.textContent=testServerConfig.token&&token?.value.trim()===testServerConfig.token?'Jetzt synchronisieren':'Anmelden';button.disabled=testServerBusy;}
+  if(button){button.textContent=testServerConfig.token?'Jetzt synchronisieren':'Anmelden';button.disabled=testServerBusy;}
   if(token)token.disabled=testServerBusy;
   document.getElementById('serverRestoreNotice')?.classList.toggle('hidden',!serverBackupRequired);
   document.getElementById('serverAccountActions')?.classList.toggle('hidden',!testServerConfig.token);
@@ -143,7 +567,7 @@ function renderHomeSyncStatus() {
 function serverStatus(message) {serverLastStatus=message;const storageNote=document.getElementById('storageV2ActionStatus');if(storageNote)storageNote.textContent=message;const node=document.getElementById('testServerStatus');if(node)node.textContent=message;updateServerLoginControls();renderHomeSyncStatus();}
 function renderTestServerSettings() {
   renderServerPaymentReview();
-  const node=document.getElementById('testServerToken');if(node)node.value=testServerConfig.token||'';
+  clearLoginInput();
   serverStatus(serverBackupRequired?'Bitte deine Daten wiederherstellen, um neue Zahlungen zu übernehmen.':serverLastStatus||(testServerConfig.token?'Du bist angemeldet.':'Noch nicht angemeldet.'));
 }
 function bindTestServerUser(config) {
@@ -152,22 +576,40 @@ function bindTestServerUser(config) {
   if(!testServerBoundUser) localStorage.setItem('kostenApp_backup_check',config.userId);
   localStorage.setItem('kostenApp_user',config.userId);testServerBoundUser=config.userId;
 }
+async function currentServerSession() {
+  const remote=await testServerRequest('/api/config');
+  applyRemoteAuth(remote);
+  await reportCurrentDevice();
+  return remote;
+}
+
 async function saveTestServerSettings() {
-  const token=document.getElementById('testServerToken').value.trim();
-  if(token.length<32) throw new Error('Bitte deinen vollständigen persönlichen Zugangscode eingeben.');
+  if(testServerConfig.token)return currentServerSession();
+  const field=authNode('testServerToken');
+  if(authNode('serverLoginMode')?.value==='password'){
+    const password=field.value, userId=authNode('serverLoginUser').value.trim();
+    if(!userId||userId.length>40||!password)throw new Error('Bitte Zugangsname und Passwort eingeben.');
+    const parameters=await testServerRequest('/api/auth/parameters',{userId},null);
+    const proof=await derivePasswordProof(password,parameters);
+    const remote=await testServerRequest('/api/auth/login',{userId,proof,device:currentDeviceIdentity()},null);
+    storeServerSession(remote,remote.sessionToken);
+    return remote;
+  }
+  const token=field.value.trim();
+  if(token.length<32)throw new Error('Bitte deinen vollständigen persönlichen Zugangscode eingeben.');
   const remote=await testServerRequest('/api/config',undefined,token);
-  bindTestServerUser(remote);
-  const config={token,userId:remote.userId};localStorage.setItem('kostenApp_server',JSON.stringify(config));testServerConfig=config;
+  storeServerSession(remote,token);
+  if(passwordSet===false)rememberPasswordOffer(true);
   return remote;
 }
 async function testServerRequest(path,value,token=testServerConfig?.token) {
-  if(!token) throw new Error('Persönlicher Code fehlt.');
+  if(!token&&!['/api/auth/login','/api/auth/parameters'].includes(path)) throw new Error('Bitte zuerst anmelden.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try {
     const response=await fetch(TEST_SERVER_URL+path,{method:value===undefined?'GET':'POST',cache:'no-store',signal:controller.signal,
-      headers:{Authorization:'Bearer '+token,'X-Kostentracker-Storage':'2',...(value===undefined?{}:{'Content-Type':'application/json'})},
+      headers:{...(token?{Authorization:'Bearer '+token}:{}),'X-Kostentracker-Storage':'2',...(value===undefined?{}:{'Content-Type':'application/json'})},
       ...(value===undefined?{}:{body:JSON.stringify(value)})});
-    const data=await response.json();if(!response.ok) throw new Error(data.error||'Serverfehler '+response.status);return data;
+    const data=await response.json();if(!response.ok) throw Object.assign(new Error(data.error||'Serverfehler '+response.status),{status:response.status});return data;
   } finally {clearTimeout(timer);}
 }
 function scheduleTestServerSync() {
@@ -517,11 +959,13 @@ async function confirmBackupPreview(){
 }
 
 async function syncTestServer(saveSettings=false) {
+  if(authNode('serverPasswordDialog')?.open||authNode('serverUsernameDialog')?.open||authNode('serverRecoveryDialog')?.open||authNode('serverDevicesDialog')?.open){testServerPending=true;return;}
   if(testServerBusy){testServerPending=true;return;}
   if(dependencies.hasUnsavedInputs?.()){serverStatus('Deine Eingabe bleibt offen. Synchronisierung folgt nach dem Abschließen.');clearTimeout(testServerTimer);testServerTimer=setTimeout(()=>syncTestServer(false),5000);return;}
+  const hadSession=!!testServerConfig.token;
   try {
     testServerBusy=true;serverStatus('Daten werden synchronisiert …');
-    if(saveSettings)await saveTestServerSettings();else{if(!testServerConfig?.token){serverStatus('Noch nicht angemeldet.');return;}bindTestServerUser(await testServerRequest('/api/config'));}
+    if(saveSettings)await saveTestServerSettings();else{if(!testServerConfig?.token){serverStatus('Noch nicht angemeldet.');return;}await currentServerSession();}
     const db=storageV2();context.storage.setItem(context.storage.key,JSON.stringify(context.repository.view));await db.flush();
     const state=await testServerRequest('/api/v2/status');
     if((localStorage.getItem('kostenApp_backup_check')===testServerBoundUser||!db.status().hadLegacy&&!db.status().confirmedServer)&&(state.ready||state.legacy)){
@@ -551,8 +995,8 @@ async function syncTestServer(saveSettings=false) {
     await pullV2();await db.markServerReady();if(!dependencies.hasUnsavedInputs?.()){dependencies.renderHomeUebersicht();dependencies.refreshReiseImportedViews();}
     if(!db.status().pending&&!db.status().conflicts.length){await testServerRequest('/api/v2/backup',{manual:false});await db.archiveLegacy();serverSyncedRevision=serverSyncRevision;serverSyncConfirmed=true;serverSyncError=false;serverStatus('Du bist angemeldet. Deine Daten sind aktuell.'+(count?' '+count+' neue Zahlungen übernommen.':''));}
     else{serverSyncConfirmed=false;serverStatus(db.status().conflicts.length?'Bitte die Änderungen unter Datenspeicher abgleichen.':'Weitere Änderungen werden übertragen.');if(!db.status().conflicts.length)testServerPending=true;}
-  }catch(error){serverSyncError=true;serverStatus('Noch nicht synchronisiert: '+(error.name==='AbortError'?'Zeitüberschreitung. Deine lokalen Änderungen bleiben gespeichert.':error.message));}
-  finally{testServerBusy=false;updateServerLoginControls();renderHomeSyncStatus();if(testServerPending){testServerPending=false;scheduleTestServerSync();}}
+  }catch(error){if(hadSession&&error.status===401)expireServerSession();serverSyncError=true;serverStatus('Noch nicht synchronisiert: '+(error.name==='AbortError'?'Zeitüberschreitung. Deine lokalen Änderungen bleiben gespeichert.':error.message));}
+  finally{testServerBusy=false;updateServerLoginControls();renderHomeSyncStatus();if(!offerPasswordIfReady()&&saveSettings&&testServerConfig.token&&!serverBackupRequired)finishWelcomeSignIn();if(testServerPending){testServerPending=false;scheduleTestServerSync();}}
 }
 function pushKeyBytes(value) {return Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4)),c=>c.charCodeAt(0));}
 async function activateTestServerPush() {
@@ -563,7 +1007,7 @@ async function activateTestServerPush() {
     // Request permission directly in the tap, before a network request.
     const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
     if(permission!=='granted') throw new Error('Mitteilungen sind nicht erlaubt.');
-    const config=await saveTestServerSettings();serverStatus('Push wird eingerichtet …');
+    const config=await currentServerSession();serverStatus('Push wird eingerichtet …');
     if(!config.publicKey) throw new Error('Push-Schlüssel fehlen noch im Server.');
     const registration=await ensureTestServiceWorker(),desiredKey=pushKeyBytes(config.publicKey);
     let sub=await registration.pushManager.getSubscription();
@@ -574,19 +1018,19 @@ async function activateTestServerPush() {
       }
     }
     if(!sub) sub=await withPushTimeout(registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:desiredKey}),15000,'Push-Anmeldung dauert zu lange. Bitte erneut versuchen.');
-    await testServerRequest('/api/subscribe',sub.toJSON());serverStatus('Dieses Gerät ist für echte Server-Push-Nachrichten angemeldet.');
+    await testServerRequest('/api/subscribe',sub.toJSON());await reportCurrentDevice(true);serverStatus('Dieses Gerät ist für echte Server-Push-Nachrichten angemeldet.');
     await renderPushTestStatus();
   } catch(error) {serverStatus(error.message);}
   finally {testServerBusy=false;updateServerLoginControls();renderHomeSyncStatus();if(testServerPending){testServerPending=false;scheduleTestServerSync();}}
 }
-function toggleTestServerCode() {const node=document.getElementById('testServerToken'),button=document.getElementById('testServerReveal');if(!node)return;node.type=node.type==='password'?'text':'password';if(button)button.textContent=node.type==='text'?'Code verbergen':'Code anzeigen';}
+function toggleTestServerCode() {const node=document.getElementById('testServerToken'),button=document.getElementById('testServerReveal');if(!node)return;node.type=node.type==='password'?'text':'password';if(button)button.textContent=node.type==='text'?'Verbergen':'Anzeigen';}
 async function restoreTestServerBackup(confirmed=false) {
   if(testServerBusy){serverStatus('Bitte den laufenden Vorgang kurz abwarten.');return;}
   if(!confirmed||!document.getElementById('serverRestoreDialog')?.open){showServerRestorePrompt(true);return;}
   testServerBusy=true;serverStatus('Deine Daten werden wiederhergestellt …');
   const errorNode=document.getElementById('serverRestoreError');if(errorNode)errorNode.textContent='';
   try {
-    await saveTestServerSettings();
+    await currentServerSession();
     const status=await testServerRequest('/api/v2/status');
     if(status.ready){const snapshot=await readV2Snapshot();await storageV2().resetToServer(snapshot.records,snapshot.cursor);}
     else{const saved=await testServerRequest('/api/backup');if(!saved.data?.Haushalt||!saved.data?.Einstellungen)throw Error('Keine gültige Sicherung vorhanden.');await storageV2().replace(saved.data);}
@@ -608,7 +1052,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const startServerConnection=()=>{renderTestServerSettings();if(testServerConfig.token) syncTestServer(false);};
 if(document.readyState==='complete')startServerConnection();else window.addEventListener('load',startServerConnection,{once:true});
 document.addEventListener('kostentracker:boot-complete',syncPaymentReviewGate);
+document.addEventListener('kostentracker:boot-complete',offerInitialSignIn);
+authNode('serverDevicesDialog')?.addEventListener('close',()=>{
+  if(testServerPending&&!testServerBusy){testServerPending=false;scheduleTestServerSync();}
+});
+authNode('serverRecoveryDialog')?.addEventListener('close',()=>{
+  authNode('serverRecoveryForm')?.reset();
+  if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+});
+authNode('serverUsernameDialog')?.addEventListener('close',()=>{
+  authNode('serverUsernameForm')?.reset();
+  if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+});
+authNode('serverPasswordDialog')?.addEventListener('close',()=>{
+  rememberPasswordOffer(false);
+  authNode('serverPasswordForm')?.reset();
+  finishWelcomeSignIn();
+  if(testServerPending){testServerPending=false;scheduleTestServerSync();}
+});
 
 
-return { prepareStorageSettings, closeBackupPreview, confirmBackupPreview, exportStorageMigrationBackup, renderStorageV2, resolveStorageConflict, renderServerBackupHistory, createServerBackup, restoreHistoricalBackup, renderHomeSyncStatus, updateServerLoginControls, showServerRestorePrompt, closeServerRestorePrompt, pendingPaymentCount, syncPaymentReviewGate, initializePaymentReviewGate, reviewCategories, withPushTimeout, ensureTestServiceWorker, openServerSettings, renderPushTestStatus, serverStatus, renderTestServerSettings, bindTestServerUser, saveTestServerSettings, testServerRequest, scheduleTestServerSync, normalizedProvider, showPaymentImportedNotice, classifyPushPayment, importedPaymentDestination, appendImportedPayment, renderServerPaymentReview, resolveServerPaymentReview, importTestServerPayments, syncTestServer, pushKeyBytes, activateTestServerPush, toggleTestServerCode, restoreTestServerBackup };
+return { openServerDevices, logoutCurrentDevice, openServerRecovery, closeServerRecovery, submitServerRecovery, openServerUsername, closeServerUsername, submitServerUsername, continueWelcome, changeLoginMode, openServerPassword, closeServerPassword, submitServerPassword, prepareStorageSettings, closeBackupPreview, confirmBackupPreview, exportStorageMigrationBackup, renderStorageV2, resolveStorageConflict, renderServerBackupHistory, createServerBackup, restoreHistoricalBackup, renderHomeSyncStatus, updateServerLoginControls, showServerRestorePrompt, closeServerRestorePrompt, pendingPaymentCount, syncPaymentReviewGate, initializePaymentReviewGate, reviewCategories, withPushTimeout, ensureTestServiceWorker, openServerSettings, renderPushTestStatus, serverStatus, renderTestServerSettings, bindTestServerUser, saveTestServerSettings, testServerRequest, scheduleTestServerSync, normalizedProvider, showPaymentImportedNotice, classifyPushPayment, importedPaymentDestination, appendImportedPayment, renderServerPaymentReview, resolveServerPaymentReview, importTestServerPayments, syncTestServer, pushKeyBytes, activateTestServerPush, toggleTestServerCode, restoreTestServerBackup };
 });
