@@ -3,7 +3,7 @@ Kostentracker.module({
   "dependencies": [
     "applyLetzteAlltagsKategorie",
     "travelModeRoute", "isTravelMode", "openTravelOverview", "refreshTravelMode",
-    "travelModeTrips", "renderTravelCountries", "beginTabSlide", "moveTabSlide", "finishTabSlide",
+    "travelModeTrips", "renderTravelCountries", "beginTabSlide", "moveTabSlide", "finishTabSlide", "isTabSlideBusy",
     "closeAddSheet",
     "closeCategoryAddPanels",
     "toggleCategoryAdd",
@@ -39,6 +39,7 @@ Kostentracker.module({
   ],
   "session": [
     "kostentrackerRememberView",
+    "backSwipePreparedView",
     "offeneVersicherung",
     "state"
   ],
@@ -147,17 +148,32 @@ Kostentracker.module({
             }
         }
 
+        function prepareSettingsBackPreview(id) {
+            if (id === "home") {
+                dependencies.verarbeiteFaelligeGeplanteAusgaben();
+                dependencies.renderHomeUebersicht();
+            } else if (id === "settingsView") {
+                dependencies.renderDesignMenuStatus();
+                dependencies.renderGestureSettings();
+            } else return false;
+            return true;
+        }
+
         function goHome() {
-            dependencies.verarbeiteFaelligeGeplanteAusgaben();
+            // A back gesture already prepared the live home behind its preview.
+            // Ordinary navigation still processes and renders the page normally.
+            const prepared = context.session.backSwipePreparedView === "home";
+            if (!prepared) dependencies.verarbeiteFaelligeGeplanteAusgaben();
             show("home");
-            dependencies.renderHomeUebersicht();
+            if (!prepared) dependencies.renderHomeUebersicht();
         }
 
         function openUebersicht() {
             if (dependencies.isTravelMode?.()) { dependencies.openTravelOverview(); return; }
-            dependencies.verarbeiteFaelligeGeplanteAusgaben();
+            const prepared = context.session.backSwipePreparedView === "uebersichtView";
+            if (!prepared) dependencies.verarbeiteFaelligeGeplanteAusgaben();
             show("uebersichtView");
-            dependencies.renderUebersicht();
+            if (!prepared) dependencies.renderUebersicht();
         }
 
         function openSparenInvestieren(direktHinzufuegen = false) {
@@ -187,8 +203,10 @@ Kostentracker.module({
 
         function openSettings() {
             show("settingsView");
-            dependencies.renderDesignMenuStatus();
-            dependencies.renderGestureSettings();
+            if (context.session.backSwipePreparedView !== "settingsView") {
+                dependencies.renderDesignMenuStatus();
+                dependencies.renderGestureSettings();
+            }
         }
 
         function openSettingsBudget() {
@@ -349,6 +367,15 @@ Kostentracker.module({
             return {button, targetId, direction};
         }
 
+        // Prepare category destinations offscreen so their preview is current.
+        function prepareBackCategoryPreview(id) {
+            if (id === "uebersichtView") { dependencies.verarbeiteFaelligeGeplanteAusgaben(); dependencies.renderUebersicht(); }
+            else if (id === "reisen") dependencies.renderLaender();
+            else if (id === "travelOverviewView") dependencies.renderTravelCountries();
+            else return false;
+            return true;
+        }
+
         function prepareTabPreviewTarget(target) {
             if (target.id === "reisen") dependencies.renderLaender();
             else if (target.id === "statistikView") dependencies.renderStatistik?.();
@@ -368,13 +395,45 @@ Kostentracker.module({
             });
         }
 
-        function startTabPreview(page, destination) {
+        function startTabPreview(page, destination, startTime) {
             const {targetId, direction} = destination;
             // A single active trip opens its detail view through the normal router.
             if (targetId === "land" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return false;
             const target = document.getElementById(targetId);
             if (!target) return false;
-            return dependencies.beginTabSlide?.(page, target, direction, () => prepareTabPreviewTarget(target)) === true;
+            return dependencies.beginTabSlide?.(page, target, direction, () => prepareTabPreviewTarget(target), startTime) === true;
+        }
+
+        // A swipe released while the previous slide was still finishing (about
+        // 0.1 s) is not lost: decide it now, play it once that slide has ended.
+        function queueTabSwipe(start, event) {
+            const touch = event.changedTouches[0];
+            if (event.changedTouches.length !== 1 || touch.identifier !== start.identifier) return;
+            const dx = touch.clientX - start.x;
+            const distance = Math.abs(dx);
+            const elapsed = Math.max(1, performance.now() - start.time);
+            if (distance < Math.abs(touch.clientY - start.y) * 1.5) return;
+            if (!(distance >= 64 || (distance >= 20 && distance / elapsed > .45))) return;
+            if (event.cancelable) event.preventDefault();
+            let frames = 0;
+            const run = () => {
+                if (swipe) return; // a newer touch has taken over
+                if (dependencies.isTabSlideBusy?.()) {
+                    if (++frames < 40) requestAnimationFrame(run);
+                    return;
+                }
+                const page = Object.keys(tabSwipePages).map(id => document.getElementById(id))
+                    .find(view => view && !view.classList.contains("hidden"));
+                if (!page || document.querySelector(tabSwipeBlocked)) return;
+                const destination = tabSwipeDestination(page, Math.sign(dx));
+                if (!destination) return;
+                if (startTabPreview(page, destination, start.time)) {
+                    // First move only sets the start: the page animates from 0, no jump.
+                    dependencies.moveTabSlide?.(dx);
+                    dependencies.finishTabSlide?.(() => destination.button.click());
+                } else destination.button.click();
+            };
+            requestAnimationFrame(run);
         }
 
         document.addEventListener("touchstart", event => {
@@ -390,9 +449,12 @@ Kostentracker.module({
             if (event.target !== document.body && event.target !== document.documentElement && !page.contains(event.target)) return;
             const {clientX: x, clientY: y, identifier} = event.touches[0];
             // Leave the screen edges to the browser and the existing back gesture.
-            if (x <= 28 || x >= window.innerWidth - 28) return;
-            swipe = {page, x, y, identifier, horizontal: false};
-        }, {passive: true});
+            if ((x <= 28 && !["reisen", "travelOverviewView"].includes(page.id)) || x < 0 || x >= window.innerWidth - 28) return;
+            swipe = {page, x, y, identifier, time: performance.now(), horizontal: false};
+            if (x <= 28 && ["reisen", "travelOverviewView"].includes(page.id) && event.cancelable) {
+                event.preventDefault();
+            }
+        }, {passive: false});
 
         document.addEventListener("touchmove", event => {
             if (!swipe) return;
@@ -409,12 +471,21 @@ Kostentracker.module({
             if (!swipe.horizontal) {
                 if (Math.max(dx, dy) < 12) return;
                 if (dx < dy * 1.5) { swipe = null; return; }
+                // The previous slide is still finishing (at most ~0.1 s): keep this
+                // gesture alive and recognise it as soon as the new page is shown.
+                if (dependencies.isTabSlideBusy?.()) { swipe.waiting = true; event.preventDefault(); return; }
+                const page = Object.keys(tabSwipePages).map(id => document.getElementById(id))
+                    .find(view => view && !view.classList.contains("hidden"));
+                if (!page || document.querySelector(tabSwipeBlocked)) { swipe = null; return; }
+                swipe.page = page;
                 const destination = tabSwipeDestination(swipe.page, Math.sign(horizontalDistance));
                 if (!destination) { swipe = null; return; }
                 swipe.destination = destination;
-                swipe.animated = startTabPreview(swipe.page, destination);
+                swipe.animated = startTabPreview(swipe.page, destination, swipe.time);
                 swipe.horizontal = true;
             }
+            // Always the full distance since touchstart; the animation subtracts
+            // the recognition slop only from the displayed offset.
             if (swipe.animated) dependencies.moveTabSlide?.(horizontalDistance);
             event.preventDefault();
         }, {passive: false});
@@ -422,6 +493,7 @@ Kostentracker.module({
         document.addEventListener("touchend", event => {
             const start = swipe;
             swipe = null;
+            if (start?.waiting && !start.horizontal) { queueTabSwipe(start, event); return; }
             if (!start?.horizontal) return;
             const touch = event.changedTouches[0];
             const valid = event.changedTouches.length === 1 && touch.identifier === start.identifier &&
@@ -434,7 +506,10 @@ Kostentracker.module({
             if (event.cancelable) event.preventDefault();
             if (start.animated) {
                 if (valid) dependencies.moveTabSlide?.(dx, false);
-                dependencies.finishTabSlide?.(commit ? () => button.click() : undefined);
+                // The animation decides from distance and release speed, so a
+                // quick flick commits and flicking back cancels.
+                const candidate = valid && distance > 0 && distance >= Math.abs(touch.clientY - start.y) * 1.5;
+                dependencies.finishTabSlide?.(candidate ? () => button.click() : undefined, true);
             } else if (commit) button.click();
         }, {passive: false});
 
@@ -443,5 +518,5 @@ Kostentracker.module({
             swipe = null;
         }, {passive: true});
 
-return { prepareTabSwipeTargets, monatZuZahl, safeId, show, goHome, openUebersicht, openSparenInvestieren, openGeplanteAusgaben, openStatistik, openSettings, openSettingsBudget, openSettingsQuickAdd, openSettingsWarnings, openSettingsDesign, openReisen, openVersicherungen, openHaushalt, openFreizeit, openAusgabenArchiv, closeAusgabenArchiv, openEinnahmen, openKosten, hideAllViews, toggleKostenDetails, toggleFaelligDetails };
+return { prepareSettingsBackPreview, prepareBackCategoryPreview, prepareTabSwipeTargets, monatZuZahl, safeId, show, goHome, openUebersicht, openSparenInvestieren, openGeplanteAusgaben, openStatistik, openSettings, openSettingsBudget, openSettingsQuickAdd, openSettingsWarnings, openSettingsDesign, openReisen, openVersicherungen, openHaushalt, openFreizeit, openAusgabenArchiv, closeAusgabenArchiv, openEinnahmen, openKosten, hideAllViews, toggleKostenDetails, toggleFaelligDetails };
 });
