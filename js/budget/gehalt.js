@@ -147,11 +147,19 @@ Kostentracker.module({
             return dependencies.isoAusDate(zeitraum.start);
         }
 
-        function getStartgehalt(zeitraum = getGehaltszeitraum()) {
-            context.repository.view.Einstellungen ??= {};
-            context.repository.view.Einstellungen.startgehaelter ??= {};
-            const wert = dependencies.parseBetrag(context.repository.view.Einstellungen.startgehaelter[gehaltsmonatKey(zeitraum)]);
-            return isNaN(wert) ? 0 : wert;
+        function getStartgehalt(zeitraum = getGehaltszeitraum(), fehlend = 0) {
+            const key = gehaltsmonatKey(zeitraum);
+            const gehaelter = context.repository.view.Einstellungen?.startgehaelter || {};
+            // Carry forward the most recent saved salary; future entries never affect older periods.
+            const keys = Object.keys(gehaelter).filter(datum => {
+                const date = dependencies.parseISODate(datum);
+                return date && dependencies.isoAusDate(date) === datum && datum <= key;
+            }).sort().reverse();
+            for (const datum of keys) {
+                const wert = dependencies.parseBetrag(gehaelter[datum]);
+                if (Number.isFinite(wert) && wert >= 0) return wert;
+            }
+            return fehlend;
         }
 
         function saveStartgehalt() {

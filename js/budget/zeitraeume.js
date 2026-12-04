@@ -86,8 +86,7 @@ Kostentracker.module({
             const income = d.einnahmenZahlungenImZeitraum(start, through);
             const savings = d.sparenInvestierenAktivImZeitraum(start, through);
             const planned = d.geplanteAusgabenImZeitraum(start, ende);
-            const salary = Object.hasOwn(salaries, period.key) && Number.isFinite(d.parseBetrag(salaries[period.key]))
-                ? d.getStartgehalt(period) : null;
+            const salary = d.getStartgehalt(period, null);
             const values = Object.fromEntries(groups.map(group => [group.key, group.total]));
             Object.assign(values, {
                 gehalt: salary, einnahmen: amount(income), ausgaben: d.summeBetraege(groups, group => group.total),
