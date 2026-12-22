@@ -1,6 +1,6 @@
 Kostentracker.module({
  id:'js/ui/kategorien-editor.js',
- dependencies:['renderVersicherungen','saveEditVersicherung','renderSparenInvestieren','saveEditSparenInvestieren','renderEinnahmen','saveEditEinnahme','renderGeplanteAusgaben','saveEditGeplanteAusgabe','renderHaushalt','saveEditHaushalt','renderFreizeit','saveEditFreizeit','renderListe','saveEditReise','renderReiseBudget','renderLaender','renderHomeUebersicht','renderUebersicht','decorateReminderControls','reminderControlHtml','recurringChanges','recurringAmount','recurringDateValid','freshCostProposal','formatBetragText','formatDatum','parseISODate','isoAusDate','datumMitSicheremTag','heuteISO','getGehaltszeitraum','speichern','cancelEditCategoryEditor'],
+ dependencies:['amountChangeNeedsScope','askAmountScope','addRecurringChange','formatInputBetrag','parseBetrag','saveEditCategoryEditor','renderVersicherungen','saveEditVersicherung','renderSparenInvestieren','saveEditSparenInvestieren','renderEinnahmen','saveEditEinnahme','renderGeplanteAusgaben','saveEditGeplanteAusgabe','renderHaushalt','saveEditHaushalt','renderFreizeit','saveEditFreizeit','renderListe','saveEditReise','renderReiseBudget','renderLaender','renderHomeUebersicht','renderUebersicht','decorateReminderControls','reminderControlHtml','recurringChanges','recurringAmount','recurringDateValid','freshCostProposal','formatBetragText','formatDatum','parseISODate','isoAusDate','datumMitSicheremTag','heuteISO','getGehaltszeitraum','speichern','cancelEditCategoryEditor'],
  session:['state','aktuellesLand'],read:['Versicherungen','Sparen & Investieren','Einnahmen','Geplante Ausgaben','Haushalt','Freizeit','Reisen'],write:['Versicherungen','Sparen & Investieren','Einnahmen','Geplante Ausgaben','Haushalt','Freizeit','Reisen'],replace:false
 },(context,d)=>{
  'use strict';
@@ -17,7 +17,17 @@ Kostentracker.module({
   freizeit:{key:'Freizeit',label:'Freizeit',state:'editFreizeitId',render:'renderFreizeit',save:'saveEditFreizeit',field:'editFreizeitBetrag-',reminder:'freizeit'},
   reisen:{key:'Reisen',label:'Reisen',state:'editReiseId',render:'renderListe',save:'saveEditReise',field:'editBetrag-',reminder:'reisen'}
  };
- let active=null,mode='details';
+ let active=null,mode='details',amountScope=null;
+ // Betragsfeld und Änderungsliste der wiederkehrenden Einträge (siehe js/ui/betrag-schutz.js).
+ const amountFields={versicherungen:['editBetrag-','editRecVers-'],'sparen-investieren':['editSparenBetrag-','editRecSavings-'],einnahmen:['editEinnahmenBetrag-','editRecIncome-'],'geplante-ausgaben':['editGeplantBetrag-','editRecPlanned-']};
+ function scheduleAmountChange(kind,id,e,date){
+  const [field,prefix]=amountFields[kind],input=$(field+id),amount=input.value,options=prefix+id;
+  const rows=()=>[...$(options+'Changes').querySelectorAll('[data-recurring-row]')];
+  let row=rows().find(node=>node.querySelector('input[type="date"]').value===date);
+  if(!row){d.addRecurringChange(options);row=rows().at(-1);}
+  row.querySelector('input[type="date"]').value=date;row.querySelector('input[type="text"]').value=amount;
+  input.value=d.formatInputBetrag(e.betrag);
+ }
  const navigation=$('categoryBottomNav');
  // Keep the document in normal flow so the fixed navigation retains its
  // viewport position. The editor and navigation intercept scroll gestures.
@@ -179,8 +189,19 @@ Kostentracker.module({
   }
  }
  function saveEditCategoryEditor(){
+  const scope=amountScope;amountScope=null;
   if(!active)return;const {kind,id,cfg}=active;
   if(mode==='details'){
+   const entry=findEntry(kind,id),amountField=amountFields[kind],options=amountField&&$(amountField[1]+id+'Options');
+   if(entry&&recurring(kind,entry)&&options&&!options.classList.contains('hidden')){
+    const amount=d.parseBetrag($(amountField[0]+id)?.value);
+    // Sparen zählt pro Gehaltszeitraum, deshalb gilt es dort ab dessen Beginn.
+    const from=kind==='sparen-investieren'?d.isoAusDate(d.getGehaltszeitraum().start):d.heuteISO();
+    if(!scope&&d.amountChangeNeedsScope(entry,amount,from)){
+     d.askAmountScope(entry,amount,from,choice=>{amountScope=choice;d.saveEditCategoryEditor();});return;
+    }
+    if(scope?.date)scheduleAmountChange(kind,id,entry,scope.date);
+   }
    context.session.state[cfg.state]=id;d[cfg.save](id);
    // A successful category save closes through finishCategoryEditor. Failed
    // validation/storage leaves the live form in place for correction/retry.

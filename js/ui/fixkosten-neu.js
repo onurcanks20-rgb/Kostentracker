@@ -1,5 +1,5 @@
-Kostentracker.module({id:'js/ui/fixkosten-neu.js',dependencies:['lockEditorBackground','unlockEditorBackground','openEditorLayer','closeEditorLayer','escapeHtml','formatText','formatInputBetrag','normalizeFixkostenZuordnungTage','reminderControlHtml','readReminderControl','cancelEditFreshKosten','parseBetrag','formatBetragText','formatDatum','parseISODate','heuteISO','isoAusDate','addDays','datumMitSicheremTag','recurringAmount','recurringChanges','recurringDateValid','speichern','renderLaufendeKosten','renderHomeUebersicht','startEditKosten'],session:['state'],read:['Laufende Kosten'],write:['Laufende Kosten'],replace:false},(context,d)=>{
- 'use strict';let id=null,mode='details',draftChanges=[];
+Kostentracker.module({id:'js/ui/fixkosten-neu.js',dependencies:['amountChangeNeedsScope','askAmountScope','saveEditFreshKosten','lockEditorBackground','unlockEditorBackground','openEditorLayer','closeEditorLayer','escapeHtml','formatText','formatInputBetrag','normalizeFixkostenZuordnungTage','reminderControlHtml','readReminderControl','cancelEditFreshKosten','parseBetrag','formatBetragText','formatDatum','parseISODate','heuteISO','isoAusDate','addDays','datumMitSicheremTag','recurringAmount','recurringChanges','recurringDateValid','speichern','renderLaufendeKosten','renderHomeUebersicht','startEditKosten'],session:['state'],read:['Laufende Kosten'],write:['Laufende Kosten'],replace:false},(context,d)=>{
+ 'use strict';let id=null,mode='details',draftChanges=[],amountScope=null;
  const $=id=>document.getElementById(id),dialog=$('freshCostDialog');
  const entry=()=>context.repository.view['Laufende Kosten']?.fix?.find(e=>String(e.id)===String(id));
  function freshCostProposal(e,kind,raw,date){
@@ -63,8 +63,17 @@ Kostentracker.module({id:'js/ui/fixkosten-neu.js',dependencies:['lockEditorBackg
  function cancelEditFreshKosten(){dismissFreshCost();}
  function startEditFreshDetails(){setFreshCostMode('details');}
  function saveEditFreshKosten(){
+  const scope=amountScope;amountScope=null;
   const e=entry();if(!e)return;const p=mode==='details'?detailsProposal():freshCostProposal(e,mode,$('editFreshAmount').value,$(mode==='end'?'editFreshEnd':'editFreshDate').value);
   if(p.error){$('freshCostError').textContent=p.error;return;}
+  if(mode==='details'&&!scope&&d.amountChangeNeedsScope(e,p.patch.betrag)){
+   d.askAmountScope(e,p.patch.betrag,d.heuteISO(),choice=>{amountScope=choice;d.saveEditFreshKosten();});return;
+  }
+  if(mode==='details'&&scope?.date){
+   // Alter Grundbetrag bleibt, der neue gilt erst ab dem gewählten Datum.
+   p.patch.betragsAenderungen=[...p.patch.betragsAenderungen.filter(c=>c.ab!==scope.date),{ab:scope.date,betrag:p.patch.betrag}].sort((a,b)=>a.ab.localeCompare(b.ab));
+   p.patch.betrag=e.betrag;
+  }
   if(mode==='details')Object.assign(e,p.patch,d.readReminderControl('edit:fixkosten:'+id));else if(mode==='end')e.wiederholungEnde=p.end;else e.betragsAenderungen=[...d.recurringChanges(e).filter(c=>c.ab!==p.date),{ab:p.date,betrag:p.amount}].sort((a,b)=>a.ab.localeCompare(b.ab));
   if(d.speichern()===false){$('freshCostError').textContent='Nicht gespeichert. Bitte erneut versuchen.';return;}
   dismissFreshCost();d.renderLaufendeKosten();d.renderHomeUebersicht();
