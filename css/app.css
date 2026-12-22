@@ -3410,3 +3410,31 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 .betrag-schutz button { display:block;width:100%;min-height:44px;margin:0;padding:10px;border:0;border-radius:9px;background:var(--primary);color:#fff;font-size:14px;font-weight:600;line-height:1.3; }
 .betrag-schutz .zweite-wahl { border:1px solid rgba(128,128,128,.4);background:transparent;color:var(--text);font-weight:500; }
 .betrag-schutz .abbruch { background:transparent;color:var(--primary);font-weight:500; }
+
+/* Prognose-Karte auf der Startseite: zugeklappt nur eine Zeile. */
+#home.home-dashboard .home-prognose { margin:0 0 14px;border-radius:12px;background:var(--home-surface);text-align:left; }
+#home.home-dashboard .home-prognose[hidden], #home.travel-mode .home-prognose { display:none!important; }
+#home.home-dashboard .home-prognose summary { display:flex;align-items:center;gap:8px;min-height:24px;padding:14px 16px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent; }
+#home.home-dashboard .home-prognose summary::-webkit-details-marker { display:none; }
+#home.home-dashboard .home-prognose summary:focus-visible { outline:2px solid var(--primary);outline-offset:-3px;border-radius:12px; }
+#home.home-dashboard .home-prognose summary b { font-size:15px;font-weight:600; }
+#home.home-dashboard .home-prognose summary span { flex:1;font-size:11px;color:var(--home-muted); }
+#home.home-dashboard .home-prognose summary strong { font-size:17px;font-weight:650;white-space:nowrap; }
+#home.home-dashboard .home-prognose summary .alltag-icon { width:18px;height:18px;color:var(--home-muted);transform:rotate(90deg); }
+#home.home-dashboard .home-prognose[open] summary .alltag-icon { transform:rotate(-90deg); }
+#home.home-dashboard .home-prognose[open] summary strong { visibility:hidden; }
+#home.home-dashboard #homePrognoseInhalt { padding:0 16px 14px; }
+#home.home-dashboard .prognose-zahl { margin:0 0 2px;font-size:26px;font-weight:650;line-height:1.2; }
+#home.home-dashboard .prognose-text { font-size:13px;line-height:1.4;color:var(--home-muted); }
+#home.home-dashboard .home-prognose.im-minus :is(summary strong,.prognose-zahl) { color:#ef5448; }
+#home.home-dashboard .prognose-bar { position:relative;height:8px;margin:18px 0 10px;border-radius:5px;background:rgba(128,128,128,.22); }
+#home.home-dashboard .prognose-bar i { position:absolute;--prognose-farbe:var(--primary); }
+#home.home-dashboard .im-minus .prognose-bar i { --prognose-farbe:#ef5448; }
+#home.home-dashboard .prognose-band { top:0;height:8px;border-radius:5px;background:var(--prognose-farbe);opacity:.45; }
+#home.home-dashboard .prognose-null { top:-5px;width:2px;height:18px;background:var(--home-muted); }
+#home.home-dashboard .prognose-punkt { top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--prognose-farbe);box-shadow:0 0 0 3px var(--home-surface); }
+#home.home-dashboard .prognose-spanne { margin-bottom:12px;font-size:11px;color:var(--home-muted); }
+#home.home-dashboard .prognose-zeile { display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--home-line);font-size:13px; }
+#home.home-dashboard .prognose-zeile strong { font-weight:600;text-align:right; }
+#home.home-dashboard .prognose-zeile em { font-style:normal;font-weight:400;color:var(--home-muted); }
+#home.home-dashboard .prognose-hinweis { padding-top:10px;border-top:1px solid var(--home-line);font-size:11px;line-height:1.4;color:var(--home-muted); }
