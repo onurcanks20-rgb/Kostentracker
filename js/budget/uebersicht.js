@@ -27,6 +27,7 @@ Kostentracker.module({
     "laufendeKostenImZeitraum",
     "maybeOpenNextSalaryPrompt",
     "renderBudgetUndWochen",
+    "renderPrognose",
     "renderHomeWarnings",
     "versicherungsZahlungenImZeitraum",
     "heuteISO",
@@ -116,6 +117,7 @@ Kostentracker.module({
 
             const zeitraum = dependencies.getGehaltszeitraum();
             dependencies.renderBudgetUndWochen(zeitraum);
+            dependencies.renderPrognose();
             renderHomeRecentBookings();
             dependencies.renderHomeWarnings();
 
