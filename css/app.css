@@ -3396,3 +3396,17 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 .review-reason { margin:8px 0 4px; padding:10px 12px; border-radius:10px; border-left:4px solid #ff9f0a;
   background:rgba(255,159,10,.16); color:#ffb340; font-size:15px; font-weight:600; line-height:1.4; }
 :root[data-theme="light"] .review-reason { color:#9a4f00; background:rgba(255,159,10,.14); }
+
+/* Rückfrage beim Überschreiben wiederkehrender Beträge. */
+.betrag-schutz { box-sizing:border-box;width:calc(100% - 32px);max-width:420px;padding:20px;border:0;border-radius:16px;background:var(--card);color:var(--text);text-align:left; }
+.betrag-schutz::backdrop { background:rgba(0,0,0,.6); }
+.betrag-schutz h3 { margin:0 0 6px;font-size:18px;font-weight:650;line-height:1.3; }
+.betrag-schutz p { margin:4px 0 14px;font-size:12px;line-height:1.4;color:var(--alltag-muted,#a3a3aa); }
+.betrag-schutz .betrag-schutz-werte { font-size:15px; }
+.betrag-schutz .betrag-schutz-werte strong { color:var(--text); }
+.betrag-schutz label { display:block;margin:0 0 6px;font-size:13px; }
+.betrag-schutz input { box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:11px 12px;border:1px solid #dedee3;border-radius:9px;background:#fff;color:#111;color-scheme:light;font-size:16px; }
+.betrag-schutz .betrag-schutz-fehler { margin:6px 0 12px;color:#ef5448; }
+.betrag-schutz button { display:block;width:100%;min-height:44px;margin:0;padding:10px;border:0;border-radius:9px;background:var(--primary);color:#fff;font-size:14px;font-weight:600;line-height:1.3; }
+.betrag-schutz .zweite-wahl { border:1px solid rgba(128,128,128,.4);background:transparent;color:var(--text);font-weight:500; }
+.betrag-schutz .abbruch { background:transparent;color:var(--primary);font-weight:500; }
