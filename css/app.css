@@ -3391,3 +3391,8 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 #statistikView .stat-compare-card .stat-row { min-height:34px;font-size:14px; }
 #statistikView .stat-compare-card .stat-row > span { color:var(--settings-muted); }
 #statistikView :is(button,select,summary,.stat-dot):focus-visible { outline:2px solid var(--primary);outline-offset:2px; }
+
+/* Grund, warum eine Zahlung geprüft werden muss: gut sichtbar als oranger Warnkasten */
+.review-reason { margin:8px 0 4px; padding:10px 12px; border-radius:10px; border-left:4px solid #ff9f0a;
+  background:rgba(255,159,10,.16); color:#ffb340; font-size:15px; font-weight:600; line-height:1.4; }
+:root[data-theme="light"] .review-reason { color:#9a4f00; background:rgba(255,159,10,.14); }
