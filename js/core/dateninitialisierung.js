@@ -45,6 +45,7 @@ Kostentracker.module({
                 schnellbetraege: [5, 10, 20, 50],
                 letzteKategorien: { haushalt: "Einkauf", freizeit: "Essen / Trinken", reisen: {} },
                 designModus: "system",
+                startseite: "klassisch",
                 rechtsSwipeAktion: "aus",
                 ausgeblendeteEintraege: {},
                 warnungen: { aktiv:true, schwelle:100, tage:14, kategorien:{ haushalt:false, freizeit:false, fixkosten:true, versicherungen:true, reisen:true, geplant:true, sparen:true } }
@@ -150,6 +151,7 @@ function initialisiereTestdaten() {
             context.repository.view.Einstellungen = {};
         }
         if (!["dunkel", "hell", "system"].includes(context.repository.view.Einstellungen.designModus)) context.repository.view.Einstellungen.designModus = "system";
+        if (!["klassisch", "wochenring", "wochentage"].includes(context.repository.view.Einstellungen.startseite)) context.repository.view.Einstellungen.startseite = "klassisch";
         if (!["aus", "erneut", "ausblenden", "bearbeiten", "verschieben"].includes(context.repository.view.Einstellungen.rechtsSwipeAktion)) context.repository.view.Einstellungen.rechtsSwipeAktion = "aus";
         if (!context.repository.view.Einstellungen.ausgeblendeteEintraege || typeof context.repository.view.Einstellungen.ausgeblendeteEintraege !== "object" || Array.isArray(context.repository.view.Einstellungen.ausgeblendeteEintraege)) {
             context.repository.view.Einstellungen.ausgeblendeteEintraege = {};

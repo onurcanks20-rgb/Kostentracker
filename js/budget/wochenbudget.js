@@ -68,6 +68,8 @@ Kostentracker.module({
             const totalEl = document.getElementById("weekPreviewTotal");
             const totalRow = document.getElementById("weekPreviewTotalRow");
             if (!sheet || !list || !totalEl || !totalRow) return;
+            // Die Vorschau gilt nur für die aktuelle Woche, nicht beim Zurückblättern.
+            if (wochenVersatz < 0 && document.documentElement.dataset.startseite === "wochentage") return;
 
             const zeitraum = dependencies.getGehaltszeitraum();
             const sparStatus = dependencies.berechneSparBudgetStatus(zeitraum);
@@ -190,6 +192,57 @@ Kostentracker.module({
             return result;
         }
 
+        // Startseite "Wochentage": ein Balken pro Tag. 0 = diese Woche, -1 = letzte Woche usw.
+        let wochenVersatz = 0;
+
+        function renderWochentage() {
+            const host = document.getElementById("homeWeekDays");
+            if (!host) return;
+            const heute = dependencies.startOfToday();
+            const montag = dependencies.addDays(montagDerWoche(heute), wochenVersatz * 7);
+            const sonntag = dependencies.addDays(montag, 6);
+            const frueher = wochenVersatz < 0;
+            const periodenStart = dependencies.getGehaltszeitraum().start;
+            const tage = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((name, i) => {
+                const tag = dependencies.addDays(montag, i);
+                return {
+                    name,
+                    summe: tag <= heute ? wochenAlltagSumme(tag, tag) : 0,
+                    heute: tag.getTime() === heute.getTime(),
+                    // Kommt das Gehalt mitten in der Woche, zählen die Tage davor nicht zum neuen Wochenbudget.
+                    vorGehalt: !frueher && tag < periodenStart
+                };
+            });
+            const hoechster = Math.max(1, ...tage.map(tag => tag.summe));
+            const euro = summe => Math.round(summe).toLocaleString("de-DE") + " €";
+            host.innerHTML = tage.map(tag => `<div class="week-day${tag.summe > 0 ? " hat-ausgaben" : ""}${tag.heute ? " ist-heute" : ""}${tag.vorGehalt ? " vor-gehalt" : ""}">
+                <span>${tag.summe > 0 ? euro(tag.summe) : ""}</span><i style="height:${tag.summe > 0 ? Math.max(6, Math.round(tag.summe / hoechster * 60)) : 4}px"></i><b>${tag.name}</b></div>`).join("");
+            host.setAttribute("aria-label", "Ausgaben pro Tag: " + tage.map(tag => `${tag.name} ${euro(tag.summe)}`).join(", "));
+
+            host.closest(".week-summary-card")?.classList.toggle("fruehere-woche", frueher);
+            const text = (id, wert) => { const el = document.getElementById(id); if (el) el.textContent = wert; };
+            text("homeWeekPastTitle", wochenVersatz === -1 ? "Letzte Woche" : `Vor ${-wochenVersatz} Wochen`);
+            text("homeWeekPastSum", dependencies.formatBetragText(dependencies.rundeCent(tage.reduce((summe, tag) => summe + tag.summe, 0))));
+            text("homeWeekNavDates", `${dependencies.formatKurzDatum(montag)} – ${dependencies.formatKurzDatum(sonntag)}`);
+            const vor = document.getElementById("homeWeekForward");
+            const zurueck = document.getElementById("homeWeekBack");
+            if (vor) vor.disabled = !frueher;
+            // Vor der ersten Buchung gibt es nichts mehr zu sehen.
+            if (zurueck) zurueck.disabled = !alltagImZeitraum(new Date(2000, 0, 1), dependencies.addDays(montag, -1)).length;
+        }
+
+        function blaettereWoche(schritt) {
+            wochenVersatz = Math.min(0, wochenVersatz + schritt);
+            renderWochentage();
+        }
+
+        // Beim nächsten Öffnen der App steht wieder die aktuelle Woche da.
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden || wochenVersatz === 0) return;
+            wochenVersatz = 0;
+            renderWochentage();
+        });
+
         function renderBudgetUndWochen(zeitraum) {
             const start = dependencies.getStartgehalt(zeitraum);
             const haushalt = dependencies.haushaltImZeitraum(zeitraum.start, zeitraum.ende);
@@ -224,6 +277,7 @@ Kostentracker.module({
             set("homeBudgetSparenPlan", sparenPlanSum);
             set("homeBudgetGespart", gespartAktuell);
             set("homeGespart", gespartAktuell);
+            set("homeGespartKarte", gespartAktuell);
             set("homeBudgetVerfuegbar", verfuegbar);
             set("homeBudgetVerfuegbarDetail", verfuegbar);
 
@@ -281,6 +335,21 @@ Kostentracker.module({
                 progress.classList.toggle("over-budget", wochenBudgetUebrig < 0);
             }
             if (label) label.textContent = progressLabel;
+            // Startseite "Wochenring": gleiche Werte, der Ring zeigt den Rest statt der Ausgaben.
+            const ring = document.getElementById("homeWeekRing");
+            const ringLabel = document.getElementById("homeWeekRingLabel");
+            const restAnteil = !gesamtImMinus && wochenBudgetStart > 0
+                ? Math.min(100, Math.max(0, wochenBudgetUebrig / wochenBudgetStart * 100)) : 0;
+            if (ring) {
+                ring.style.strokeDasharray = `${restAnteil} 100`;
+                ring.style.opacity = restAnteil > 0 ? "1" : "0";
+                ring.parentElement.classList.toggle("im-minus", gesamtImMinus || wochenBudgetUebrig < 0);
+            }
+            if (ringLabel) ringLabel.textContent = gesamtImMinus ? "Im Minus" : wochenBudgetUebrig < 0 ? "Diese Woche drüber" : "Diese Woche noch";
+            renderWochentage();
+            const tageHost = document.getElementById("homeTageBisGehalt");
+            const tageBisGehalt = Math.round((zeitraum.ende - heute) / 86400000) + 1;
+            if (tageHost) tageHost.textContent = tageBisGehalt > 0 ? `noch ${tageBisGehalt} ${tageBisGehalt === 1 ? "Tag" : "Tage"} bis zum Gehalt` : "";
             const weekPreview = document.getElementById("weekPreviewSheet");
             if (weekPreview && !weekPreview.classList.contains("hidden")) openWeekPreview();
 
@@ -294,6 +363,8 @@ Kostentracker.module({
                 const planBetrag = dependencies.parseBetrag(plan.betrag);
                 const anzeigeDatum = planDatum || zeitraum.geplantesGehalt || zeitraum.naechstesGehalt;
                 nextSalary.innerText = `${dependencies.formatDatum(dependencies.isoAusDate(anzeigeDatum))}${planDatum && Number.isFinite(planBetrag) ? ` · ${dependencies.formatBetragText(planBetrag)}` : ""}`;
+                const nextSalaryDetail = document.getElementById("homeNextSalaryDetail");
+                if (nextSalaryDetail) nextSalaryDetail.innerText = nextSalary.innerText;
             }
 
             const periodDates = document.getElementById("homePeriodDates");
@@ -308,5 +379,5 @@ Kostentracker.module({
             if(input && document.activeElement!==input) input.value = start === "" ? "" : dependencies.formatInputBetrag(start);
         }
 
-return { verteileWochenBetraege, openWeekPreview, closeWeekPreview, alltagImZeitraum, montagDerWoche, wochenSegmente, renderBudgetUndWochen };
+return { blaettereWoche, verteileWochenBetraege, openWeekPreview, closeWeekPreview, alltagImZeitraum, montagDerWoche, wochenSegmente, renderBudgetUndWochen };
 });

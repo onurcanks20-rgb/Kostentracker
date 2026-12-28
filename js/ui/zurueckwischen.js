@@ -53,7 +53,7 @@ Kostentracker.module({
                 try { return Array.from(sheet.cssRules || []).map(rule => rule.cssText); }
                 catch (_) { return []; }
             });
-            style.textContent = (sheetRules.length ? sheetRules.join('\n') : [...document.querySelectorAll('style')].map(el => el.textContent).join('\n')).replace(/:root\[data-theme="(light|dark)"\]/g, ':host([data-theme="$1"])')
+            style.textContent = (sheetRules.length ? sheetRules.join('\n') : [...document.querySelectorAll('style')].map(el => el.textContent).join('\n')).replace(/:root((?:\[data-(?:theme|startseite)="[a-z]+"\])+)/g, ':host($1)')
                 .replace(/:root/g, ':host').replace(/\bbody\b/g, '.edge-page-content').replace(/\bhtml\b/g, '.edge-page-content') + `
                 :host, :host * { pointer-events:none !important; }
                 :host { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif; }
@@ -123,6 +123,7 @@ Kostentracker.module({
 
             function syncPreviewTheme() {
                 overlay.dataset.theme = document.documentElement.dataset.theme;
+                overlay.dataset.startseite = document.documentElement.dataset.startseite;
                 const theme = getComputedStyle(document.documentElement);
                 for (let i = 0; i < theme.length; i++) {
                     const key = theme[i];
@@ -519,7 +520,7 @@ Kostentracker.module({
                 if (mutations.some(m => m.target === document.documentElement || view?.contains(m.target) || warmed?.target?.contains(m.target))) invalidatePrepared();
             });
             observer.observe(document.body, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','value','checked','selected']});
-            observer.observe(document.documentElement, {attributes:true,attributeFilter:['data-theme','style']});
+            observer.observe(document.documentElement, {attributes:true,attributeFilter:['data-theme','data-startseite','style']});
             document.addEventListener('kostentracker:travelModeChanged',() => {
                 cache.clear(); discardPrepared(); cleanup(); schedulePreparation();
             });

@@ -230,6 +230,7 @@ function updateLoginMode() {
   const usePassword=authNode('serverLoginMode')?.value==='password';
   authNode('serverCredentials')?.classList.toggle('hidden',signedIn);
   authNode('serverUserField')?.classList.toggle('hidden',!usePassword);
+  authNode('serverCodeHint')?.classList.toggle('hidden',usePassword);
   const field=authNode('testServerToken'), label=authNode('testServerTokenLabel');
   if(label)label.textContent=usePassword?'Passwort':'Persönlicher Zugangscode';
   if(field) {
@@ -597,7 +598,11 @@ async function saveTestServerSettings() {
   }
   const token=field.value.trim();
   if(token.length<32)throw new Error('Bitte deinen vollständigen persönlichen Zugangscode eingeben.');
-  const remote=await testServerRequest('/api/config',undefined,token);
+  const remote=await testServerRequest('/api/config',undefined,token).catch(error=>{
+    // Mit eingerichtetem Passwort lehnt der Server den Code ab, auch wenn er stimmt.
+    if(error.status===401)throw new Error('Der Zugangscode wurde nicht angenommen. Falls du schon ein Passwort eingerichtet hast, melde dich mit Name und Passwort an oder nutze „Passwort vergessen?“.');
+    throw error;
+  });
   storeServerSession(remote,token);
   if(passwordSet===false)rememberPasswordOffer(true);
   return remote;
@@ -995,7 +1000,7 @@ async function syncTestServer(saveSettings=false) {
     await pullV2();await db.markServerReady();if(!dependencies.hasUnsavedInputs?.()){dependencies.renderHomeUebersicht();dependencies.refreshReiseImportedViews();}
     if(!db.status().pending&&!db.status().conflicts.length){await testServerRequest('/api/v2/backup',{manual:false});await db.archiveLegacy();serverSyncedRevision=serverSyncRevision;serverSyncConfirmed=true;serverSyncError=false;serverStatus('Du bist angemeldet. Deine Daten sind aktuell.'+(count?' '+count+' neue Zahlungen übernommen.':''));}
     else{serverSyncConfirmed=false;serverStatus(db.status().conflicts.length?'Bitte die Änderungen unter Datenspeicher abgleichen.':'Weitere Änderungen werden übertragen.');if(!db.status().conflicts.length)testServerPending=true;}
-  }catch(error){if(hadSession&&error.status===401)expireServerSession();serverSyncError=true;serverStatus('Noch nicht synchronisiert: '+(error.name==='AbortError'?'Zeitüberschreitung. Deine lokalen Änderungen bleiben gespeichert.':error.message));}
+  }catch(error){if(hadSession&&error.status===401)expireServerSession();serverSyncError=true;serverStatus((hadSession||testServerConfig.token?'Noch nicht synchronisiert: ':'Anmeldung nicht möglich: ')+(error.name==='AbortError'?'Zeitüberschreitung. Deine lokalen Änderungen bleiben gespeichert.':error.message));}
   finally{testServerBusy=false;updateServerLoginControls();renderHomeSyncStatus();if(!offerPasswordIfReady()&&saveSettings&&testServerConfig.token&&!serverBackupRequired)finishWelcomeSignIn();if(testServerPending){testServerPending=false;scheduleTestServerSync();}}
 }
 function pushKeyBytes(value) {return Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4)),c=>c.charCodeAt(0));}
