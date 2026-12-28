@@ -187,9 +187,9 @@ Kostentracker.module({
     "title": "Reservierte Ausgaben",
     "html": "<p>Die Summe zeigt reservierte Ausgaben in der aktuellen Gehaltsperiode. Nur Einträge mit „Vom Frei verfügbar abziehen: Ja“ werden dafür berücksichtigt.</p><p>„Nur vorgemerkt“ verändert deinen verfügbaren Betrag nicht. Die Einstellung und die Wiederholung findest du in den Details des Eintrags.</p>"
   },
-  "settingsMerchantView": {
-    "title":"Händlerzuordnung",
-    "html":"<p>Bekannte Händler werden automatisch erkannt. Unbekannte Zahlungen bleiben in der Prüfung, bis du Bereich und Kategorie auswählst.</p><p>Mit „Für diesen Händler merken“ gilt deine Auswahl auch für kommende Zahlungen mit demselben Händlernamen. Groß-/Kleinschreibung und Satzzeichen werden vereinheitlicht. Deine eigenen Regeln haben Vorrang vor den mitgelieferten Zuordnungen.</p><p>Hier kannst du eigene Regeln ergänzen, bearbeiten oder löschen. Bereits gespeicherte Buchungen werden dadurch nicht verschoben. Die Regeln sind Teil deiner Datensicherung.</p><p>Die Reiseprüfung und die Prüfung von Fixkosten bleiben erhalten. Eine Händlerregel legt kein dauerhaftes Reiseland fest. Im eindeutigen Reisezeitraum wird die passende Reisekategorie verwendet. Auf Reisezahlungen lassen sich Regeln nicht direkt speichern; lege dafür hier eine Alltagszuordnung an.</p>"
+  "settingsKategorienView": {
+    "title": "Kategorien & Händler",
+    "html": "<p>Oben verwaltest du die Kategorien für Haushalt und Freizeit. Umbenennen ändert alle bisherigen Einträge mit, Löschen verschiebt sie nach „Sonstiges“. „Sonstiges“ bleibt immer erhalten.</p><h4>Händlerzuordnung</h4><p>Bekannte Händler werden automatisch erkannt. Unbekannte Zahlungen bleiben in der Prüfung, bis du Bereich und Kategorie auswählst.</p><p>Mit „Für diesen Händler merken“ gilt deine Auswahl auch für kommende Zahlungen mit demselben Händlernamen. Groß-/Kleinschreibung und Satzzeichen werden vereinheitlicht. Deine eigenen Regeln haben Vorrang vor den mitgelieferten Zuordnungen.</p><p>Hier kannst du eigene Regeln ergänzen, bearbeiten oder löschen. Bereits gespeicherte Buchungen werden dadurch nicht verschoben. Die Regeln sind Teil deiner Datensicherung.</p><p>Die Reiseprüfung und die Prüfung von Fixkosten bleiben erhalten. Eine Händlerregel legt kein dauerhaftes Reiseland fest. Im eindeutigen Reisezeitraum wird die passende Reisekategorie verwendet. Auf Reisezahlungen lassen sich Regeln nicht direkt speichern; lege dafür hier eine Alltagszuordnung an.</p>"
   },
   "settingsView": {
     "title": "Einstellungen",
@@ -216,8 +216,8 @@ Kostentracker.module({
     "html": "<p>Ein Rechts-Swipe führt die gewählte Aktion aus. „Kopieren“ ist in allen Buchungsbereichen verfügbar. Es öffnet ein vorausgefülltes Formular mit aktuellem Datum und aktueller Uhrzeit. Prüfe oder ändere die Angaben und bestätige erst über die Speichertaste des jeweiligen Formulars.</p><p>Ausgeblendete Einträge bleiben in Summen und Budgets enthalten. Du kannst sie jederzeit im Archiv wieder einblenden.</p>"
   },
   "settingsDesignView": {
-    "title": "Design",
-    "html": "<p>Wähle, ob der Kostentracker dunkel, hell oder automatisch passend zu deinem iPhone dargestellt wird.</p><p>Oben kannst du alle Farben gleichzeitig setzen. Darunter lässt sich jede Aktion bei Bedarf einzeln anpassen.</p><p>„Alle Buttons, Schalter & Haken“ setzt Hinzufügen/Speichern, Bearbeiten, Verschieben sowie aktive Schalter und Auswahlhaken auf dieselbe Farbe. Darunter kannst du einzelne Farben wieder abweichend wählen. Erst mit „Farben speichern“ wird die Auswahl dauerhaft übernommen. Löschen bleibt bewusst rot.</p>"
+    "title": "Design & Gesten",
+    "html": "<p>Wähle, ob der Kostentracker dunkel, hell oder automatisch passend zu deinem iPhone dargestellt wird.</p><p>Oben kannst du alle Farben gleichzeitig setzen. Darunter lässt sich jede Aktion bei Bedarf einzeln anpassen.</p><p>„Alle Buttons, Schalter & Haken“ setzt Hinzufügen/Speichern, Bearbeiten, Verschieben sowie aktive Schalter und Auswahlhaken auf dieselbe Farbe. Darunter kannst du einzelne Farben wieder abweichend wählen. Erst mit „Farben speichern“ wird die Auswahl dauerhaft übernommen. Löschen bleibt bewusst rot.</p><h4>Gesten</h4><p>Ein Rechts-Swipe führt die gewählte Aktion aus. „Kopieren“ ist in allen Buchungsbereichen verfügbar. Es öffnet ein vorausgefülltes Formular mit aktuellem Datum und aktueller Uhrzeit. Prüfe oder ändere die Angaben und bestätige erst über die Speichertaste des jeweiligen Formulars.</p><p>Ausgeblendete Einträge bleiben in Summen und Budgets enthalten. Du kannst sie jederzeit im Archiv wieder einblenden.</p>"
   },
   "settingsBackupView": {
     "title": "Daten & Sicherung",

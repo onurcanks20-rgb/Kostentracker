@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const areas=new Set(['Haushalt','Freizeit','Einnahmen','Versicherungen','Laufende Kosten','Geplante Ausgaben','Sparen & Investieren','Reisen']);
- const names={Einstellungen:'Einstellungen',ReisenMeta:'Reiseplanung',budget:'Budget',von:'Von',bis:'Bis',waehrung:'Währung',gehaltstag:'Gehaltstag',startgehaelter:'Gehälter',geloeschteKategorien:'Kategorien',fix:'Fixkosten'};
+ const names={Einstellungen:'Einstellungen',ReisenMeta:'Reiseplanung',budget:'Budget',von:'Von',bis:'Bis',waehrung:'Währung',gehaltstag:'Gehaltstag',startgehaelter:'Gehälter',geloeschteKategorien:'Kategorien',alltagKategorien:'Eigene Kategorien',fix:'Fixkosten'};
  const stable=value=>value===undefined?'[missing]':JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
  const same=(a,b)=>stable(a)===stable(b);
  const currency=value=>Number(value).toLocaleString('de-DE',{style:'currency',currency:'EUR'});

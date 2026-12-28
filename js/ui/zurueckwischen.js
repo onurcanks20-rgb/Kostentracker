@@ -15,7 +15,7 @@ Kostentracker.module({
         // Interactive edge navigation. Visual copies live in a shadow root so
         // duplicate form IDs never affect the app's renderers or saved inputs.
         (() => {
-            const viewIds = ['home','travelOverviewView','reisen','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView','uebersichtView','statistikView','settingsView','settingsBudgetView','settingsQuickAddView','settingsWarningsView','settingsDesignView','settingsGesturesView','settingsMerchantView','settingsBackupView','serverSettingsView'];
+            const viewIds = ['home','travelOverviewView','reisen','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView','uebersichtView','statistikView','settingsView','settingsBudgetView','settingsQuickAddView','settingsWarningsView','settingsDesignView','settingsKategorienView','settingsBackupView','serverSettingsView'];
             const cache = new Map();
             const travelTabs = new Set(['reisen','travelOverviewView']);
             const navPages = new Set(['home','uebersichtView','statistikView','reisen','travelOverviewView','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView']);

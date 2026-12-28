@@ -2,6 +2,7 @@ Kostentracker.module({
   "id": "js/ui/schnelleingabe.js",
   "dependencies": [
     "addKategorie",
+    "renderAlltagKategorieGrid",
     "openAccessibleDialog",
     "closeAccessibleDialog",
     "openEditorLayer",
@@ -217,6 +218,7 @@ Kostentracker.module({
                 if (option) options.set(key,{label,icon,action:option.action});
             }
             for (const {grid, group, label, panel, focus} of areas) {
+                if (grid !== "reise") dependencies.renderAlltagKategorieGrid(grid);   // eigene Kategorien mit anbieten
                 for (const button of document.querySelectorAll(`#${grid}KategorieGrid [data-category]`)) {
                     const category = button.dataset.category;
                     const pickerLabel = grid === "freizeit" && category === "Essen / Trinken" ? "Essen" : category;
@@ -676,8 +678,10 @@ Kostentracker.module({
             const prefix = isHaus ? "haus" : "freizeit";
             const fallback = isHaus ? "Einkauf" : "Essen / Trinken";
             const kat = getLetzteKategorie(bereich, fallback);
+            dependencies.renderAlltagKategorieGrid(bereich);
             const btn = document.querySelector(`#${prefix}KategorieGrid [data-category="${CSS.escape(kat)}"]`)
-                || document.querySelector(`#${prefix}KategorieGrid [data-category="${fallback}"]`);
+                || document.querySelector(`#${prefix}KategorieGrid [data-category="${fallback}"]`)
+                || document.querySelector(`#${prefix}KategorieGrid [data-category]`);
             setQuickCategory(prefix, btn?.dataset.category || fallback, btn, focusBetrag);
         }
 
@@ -831,6 +835,31 @@ Kostentracker.module({
             }
 
             dependencies.renderListe();
+        }
+
+        // iPhone: Wischen in den Fenstern von unten (Schnelleingabe, "+", Reise-Auswahl) darf die Seite
+        // dahinter nicht mitscrollen. Wie bei den Bearbeiten-Fenstern (kategorien-editor.js): Bewegung abfangen,
+        // außer ein Bereich im Fenster kann in diese Richtung selbst scrollen.
+        function kannSelbstScrollen(knoten, grenze, richtung) {
+            for (let el = knoten; el && el !== grenze; el = el.parentElement) {
+                if (!/(auto|scroll)/.test(getComputedStyle(el).overflowY) || el.scrollHeight <= el.clientHeight + 1) continue;
+                if (richtung > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+                if (richtung < 0 && el.scrollTop > 0) return true;
+            }
+            return false;
+        }
+        for (const sheet of document.querySelectorAll(".sheet-backdrop")) {
+            let letzte = null;
+            sheet.addEventListener("touchstart", e => {
+                letzte = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }, { passive: true });
+            sheet.addEventListener("touchmove", e => {
+                if (!letzte || e.touches.length !== 1) return;
+                const finger = e.touches[0], dx = letzte.x - finger.clientX, dy = letzte.y - finger.clientY;
+                letzte = { x: finger.clientX, y: finger.clientY };
+                if (Math.abs(dx) > Math.abs(dy)) return;   // seitlich wischen bleibt erlaubt
+                if (e.cancelable && !kannSelbstScrollen(e.target, sheet, dy)) e.preventDefault();
+            }, { passive: false });
         }
 
 return { renderHomeQuickFavorites, openHomeQuickFavoritePicker, dismissCategoryAdd, cancelCategoryAdd, refreshReiseQuickAmounts, getQuickAddFavoriten, renderQuickAddMenu, toggleQuickAddSettingsPanel, getQuickAmounts, renderQuickAmountSettings, saveQuickAmounts, renderQuickAddSettings, toggleQuickAddFavorit, moveQuickAddOption, updateMainNavAdd, openAddSheet, closeAddSheet, prepareStartQuickAdd, setQuickAmount, prepareQuickEntryLayout, openStartQuickAdd, closeStartQuickAdd, closeReiseAuswahlSheet, openReiseAuswahlFromHome, closeCategoryAddPanels, toggleCategoryAdd, toggleFreiDetails, getLetzteKategorie, merkeLetzteKategorie, applyLetzteAlltagsKategorie, focusBetragSchnell, setQuickCategory, setReiseKategorie, applyLetzteReiseKategorie, renderQuickAdd, quickAdd, toggleManual, saveQuickAdd };

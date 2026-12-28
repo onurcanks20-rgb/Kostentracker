@@ -4,6 +4,7 @@ Kostentracker.module({
     "openCategoryEditor",
     "finishCategoryEditor",
     "alltagCategoryIcon",
+    "alltagKategorien",
     "appendEmptyAction",
     "beginUndoDelete",
     "closeStartQuickAdd",
@@ -84,7 +85,7 @@ Kostentracker.module({
             if (!select) return;
             let kategorien;
             if (bereich === "freizeit") {
-                kategorien = ["Essen / Trinken", "Aktivität", "Geschenke", "Sonstiges"];
+                kategorien = dependencies.alltagKategorien("freizeit");
             } else if (bereich === "reisen") {
                 const land = document.getElementById("geplantReise")?.value || "";
                 const reise = context.repository.view.Reisen?.[land] || {};
@@ -92,7 +93,7 @@ Kostentracker.module({
                 if (!kategorien.length) kategorien = ["Essen", "Trinken", "Transport", "Unterkunft", "Aktivität", "Einkauf", "Sonstiges"];
                 kategorien.sort((a,b) => a.localeCompare(b, "de"));
             } else {
-                kategorien = ["Einkauf", "Tanken", "Drogerie", "Sonstiges"];
+                kategorien = dependencies.alltagKategorien("haushalt");
             }
             const vorher = select.value;
             select.innerHTML = kategorien.map(k => `<option value="${dependencies.escapeHtml(k)}">${dependencies.escapeHtml(k)}</option>`).join("");
@@ -219,13 +220,13 @@ Kostentracker.module({
         }
 
         function editGeplantKategorienFuer(bereich, land = "") {
-            if (bereich === "freizeit") return ["Essen / Trinken", "Aktivität", "Geschenke", "Sonstiges"];
+            if (bereich === "freizeit") return dependencies.alltagKategorien("freizeit");
             if (bereich === "reisen") {
                 const reise = context.repository.view.Reisen?.[land] || {};
                 const kategorien = Object.keys(reise).filter(k => Array.isArray(reise[k]));
                 return (kategorien.length ? kategorien : ["Essen", "Trinken", "Transport", "Unterkunft", "Aktivität", "Einkauf", "Sonstiges"]).sort((a,b)=>a.localeCompare(b,"de"));
             }
-            return ["Einkauf", "Tanken", "Drogerie", "Sonstiges"];
+            return dependencies.alltagKategorien("haushalt");
         }
 
         function updateEditGeplantBereichUI(id, setzeStandardBudget = false) {

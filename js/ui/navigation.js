@@ -92,8 +92,7 @@ Kostentracker.module({
                 "settingsQuickAddView",
                 "settingsWarningsView",
                 "settingsDesignView",
-                "settingsGesturesView",
-                "settingsMerchantView",
+                "settingsKategorienView",
                 "settingsBackupView",
                 "serverSettingsView"
             ];
@@ -233,6 +232,7 @@ Kostentracker.module({
         function openSettingsDesign() {
             show("settingsDesignView");
             dependencies.renderDesignSettings();
+            dependencies.renderGestureSettings();   // Gesten stehen jetzt auf derselben Seite
         }
 
         function openReisen() {

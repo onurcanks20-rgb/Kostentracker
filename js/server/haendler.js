@@ -1,11 +1,13 @@
 Kostentracker.module({
   "id":"js/server/haendler.js",
-  "dependencies":["show","speichern","escapeHtml"],
+  "dependencies":["show","speichern","escapeHtml","alltagKategorien","openAlltagKategorien"],
   "session":[],"read":["Einstellungen"],"write":["Einstellungen"],"replace":false
 }, (context, dependencies) => {
   'use strict';
   let editingMerchantKey=null;
-  const CATEGORIES={Haushalt:['Einkauf','Tanken','Drogerie','Sonstiges'],Freizeit:['Essen / Trinken','Aktivität','Geschenke','Sonstiges']};
+  // Kategorien kommen aus der zentralen Liste (js/kategorien/alltag-kategorien.js), damit eigene Kategorien mitzählen.
+  const AREAS={Haushalt:'haushalt',Freizeit:'freizeit'};
+  const categoriesOf=area=>Object.hasOwn(AREAS,area)?dependencies.alltagKategorien(AREAS[area]):[];
   const BUILTINS=[
     {names:'Lieferando, Wolt, Uber Eats',pattern:/\b(?:lieferando|wolt|uber\s*eats)\b/,area:'Freizeit',category:'Essen / Trinken'},
     {names:'McDonald’s, KFC, Burger King, Subway, Little Tokyo',pattern:/\b(?:mc\s*donalds?|kfc|burger\s*king|subway|little\s*tokyo)\b/,area:'Freizeit',category:'Essen / Trinken'},
@@ -19,8 +21,8 @@ Kostentracker.module({
       .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   }
-  function merchantCategories(area) { return [...(CATEGORIES[area]||[])]; }
-  function validMerchantDestination(area,category) { return Object.hasOwn(CATEGORIES,area)&&CATEGORIES[area].includes(category); }
+  function merchantCategories(area) { return categoriesOf(area); }
+  function validMerchantDestination(area,category) { return categoriesOf(area).includes(category); }
   function merchantRules() {
     const rows=context.repository.view.Einstellungen?.haendlerRegeln;
     return Array.isArray(rows)?rows.filter(r=>r&&typeof r.merchant==='string'&&normalizeMerchantName(r.merchant)&&validMerchantDestination(r.area,r.category)):[];
@@ -30,7 +32,7 @@ Kostentracker.module({
     const own=merchantRules().find(r=>normalizeMerchantName(r.merchant)===key);
     if(own)return {area:own.area,category:own.category};
     const match=BUILTINS.find(r=>r.pattern.test(key));
-    return match?{area:match.area,category:match.category}:null;
+    return match&&validMerchantDestination(match.area,match.category)?{area:match.area,category:match.category}:null;
   }
   // Used inside the same transaction as a reviewed payment; the caller persists both together.
   function rememberMerchantRule(merchant,area,category) {
@@ -49,7 +51,8 @@ Kostentracker.module({
     editingMerchantKey=null;document.getElementById('merchantRuleName').value='';document.getElementById('merchantRuleArea').value='';updateMerchantRuleCategories();
     document.getElementById('merchantRuleSave').textContent='Zuordnung speichern';
   }
-  function openMerchantSettings() {dependencies.show('settingsMerchantView');resetMerchantRuleForm();merchantRuleStatus('');renderMerchantRules();}
+  function openMerchantSettings() {dependencies.openAlltagKategorien();   // eine Seite "Kategorien & Händler"
+   resetMerchantRuleForm();merchantRuleStatus('');renderMerchantRules();}
   function saveMerchantRule() {
     const oldKey=editingMerchantKey;
     try {rememberMerchantRule(document.getElementById('merchantRuleName').value,document.getElementById('merchantRuleArea').value,document.getElementById('merchantRuleCategory').value);}

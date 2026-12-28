@@ -89,8 +89,9 @@ Kostentracker.module({
         }
 
         function alltagCategoryIcon(category) {
-            const names={'Einkauf':'cart','Tanken':'fuel','Drogerie':'droplet','Essen / Trinken':'food','Aktivität':'activity','Geschenke':'gift','Versicherung':'shield','Fixkosten':'receipt','Einnahme':'income','Geplant':'calendar','Sparen':'wallet','Investieren':'chart','Reise':'plane'};
-            const name=Object.hasOwn(names,category)?names[category]:'spark';
+            const names={'Einkauf':'cart','Tanken':'fuel','Drogerie':'droplet','Essen / Trinken':'food','Aktivität':'activity','Geschenke':'gift','Versicherung':'shield','Fixkosten':'receipt','Einnahme':'income','Geplant':'calendar','Sparen':'wallet','Investieren':'chart','Reise':'plane','Transport':'transport','Unterkunft':'bed'};
+            // Unbekannte Namen = eigene Kategorien -> Etikett; nur "Sonstiges" (oder leer) behält den Stern
+            const name=Object.hasOwn(names,category)?names[category]:(!category||category==='Sonstiges'?'spark':'tag');
             return `<svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-${name}"></use></svg>`;
         }
         function closeAlltagMenus(restoreFocus=false) {

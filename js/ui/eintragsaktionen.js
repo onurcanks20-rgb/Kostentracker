@@ -70,7 +70,7 @@ Kostentracker.module({
         }
 
         function openSettingsGestures() {
-            dependencies.show("settingsGesturesView");
+            dependencies.show("settingsDesignView");   // Gesten sind Teil von "Design & Gesten"
             renderGestureSettings();
         }
 
