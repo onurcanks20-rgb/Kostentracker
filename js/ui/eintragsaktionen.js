@@ -69,11 +69,6 @@ Kostentracker.module({
             if (sub) sub.textContent = `Rechts-Swipe: ${rightSwipeActionLabel()}`;
         }
 
-        function openSettingsGestures() {
-            dependencies.show("settingsDesignView");   // Gesten sind Teil von "Design & Gesten"
-            renderGestureSettings();
-        }
-
         function setRightSwipeAction(value) {
             if (!["aus", "erneut", "ausblenden", "bearbeiten", "verschieben"].includes(value)) return;
             context.repository.view.Einstellungen ??= {};
@@ -227,5 +222,5 @@ Kostentracker.module({
             dependencies.renderGlobalArchiv();
         }
 
-return { getRightSwipeAction, rightSwipeActionLabel, renderGestureSettings, openSettingsGestures, setRightSwipeAction, hiddenEntryKey, istEintragAusgeblendet, setEintragAusgeblendet, renderNachEintragsAktion, cloneEintragFuerSichtbarkeit, restoreEintragNachSichtbarkeit, ausblendenEintrag, eintragEinblenden, erneutBuchenEintrag, openHiddenArchive };
+return { getRightSwipeAction, rightSwipeActionLabel, renderGestureSettings, setRightSwipeAction, hiddenEntryKey, istEintragAusgeblendet, setEintragAusgeblendet, renderNachEintragsAktion, cloneEintragFuerSichtbarkeit, restoreEintragNachSichtbarkeit, ausblendenEintrag, eintragEinblenden, erneutBuchenEintrag, openHiddenArchive };
 });

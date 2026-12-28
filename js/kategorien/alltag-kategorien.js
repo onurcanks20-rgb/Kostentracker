@@ -269,7 +269,7 @@ Kostentracker.module({
     }
 
     function openAlltagKategorien() {
-        d.show("settingsKategorienView");
+        d.show("settingsKategorienListeView");
         status("");
         renderAlltagKategorienSeite();
     }

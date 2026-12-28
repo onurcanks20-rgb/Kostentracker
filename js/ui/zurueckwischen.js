@@ -15,17 +15,14 @@ Kostentracker.module({
         // Interactive edge navigation. Visual copies live in a shadow root so
         // duplicate form IDs never affect the app's renderers or saved inputs.
         (() => {
-            const viewIds = ['home','travelOverviewView','reisen','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView','uebersichtView','statistikView','settingsView','settingsBudgetView','settingsQuickAddView','settingsWarningsView','settingsDesignView','settingsKategorienView','settingsBackupView','serverSettingsView'];
+            const viewIds = ['home','travelOverviewView','reisen','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView','uebersichtView','statistikView','settingsView','settingsBudgetView','settingsQuickAddView','settingsWarningsView','settingsDesignView','settingsKategorienView','settingsBackupView','settingsKategorienListeView','settingsHaendlerView','settingsQuickBereicheView','settingsQuickFavoritenView','settingsQuickBetraegeView','settingsStartseiteView','settingsFarbmodusView','settingsButtonsView','settingsGesturesView','settingsSicherungView','settingsBackupDateiView','settingsLoeschenView','serverSettingsView'];
             const cache = new Map();
             const travelTabs = new Set(['reisen','travelOverviewView']);
             const navPages = new Set(['home','uebersichtView','statistikView','reisen','travelOverviewView','land','haushaltView','freizeitView','ausgabenArchivView','globalArchivView','geplanteAusgabenView','sparenInvestierenView','einnahmenView','kostenView','versicherungenView']);
             const settingsPage = view => view?.id === 'serverSettingsView' || view?.id?.startsWith('settings');
 
             function targetSnapshot(view, target, cached) {
-                if (['home','settingsView'].includes(target.id) && settingsPage(view)) {
-                    dependencies.prepareSettingsBackPreview(target.id);
-                    return snapshot(target);
-                }
+                if (settingsPage(view) && dependencies.prepareSettingsBackPreview(target.id)) return snapshot(target);
                 const refreshed = !settingsPage(view) && dependencies.prepareBackCategoryPreview?.(target.id);
                 return !refreshed && cached ? cached.node.cloneNode(true) : snapshot(target);
             }
@@ -197,7 +194,9 @@ Kostentracker.module({
                 const action = (button.getAttribute('onclick') || '').trim();
                 const targets = {'goHome()':'home','openUebersicht()':'uebersichtView','openSettings()':'settingsView','backToReisen()':'reisen'};
                 if (action === 'closeAusgabenArchiv()') return context.session.state.ausgabenArchivTyp === 'freizeit' ? 'freizeitView' : 'haushaltView';
-                const target = targets[action.replace(/;$/, '')];
+                // Themenseiten der Einstellungen führen zurück in ihre Auswahl.
+                const auswahl = action.match(/^openSettingsSeite\('(\w+)'\);?$/);
+                const target = auswahl ? auswahl[1] : targets[action.replace(/;$/, '')];
                 return target && dependencies.isTravelMode?.() ? dependencies.travelModeRoute(target) : target;
             }
 

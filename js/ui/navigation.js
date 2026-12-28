@@ -1,7 +1,13 @@
 Kostentracker.module({
   "id": "js/ui/navigation.js",
   "dependencies": [
+    "alltagKategorien",
     "applyLetzteAlltagsKategorie",
+    "formatInputBetrag",
+    "getQuickAddFavoriten",
+    "getQuickAmounts",
+    "prepareStorageSettings",
+    "setBackupStatus",
     "travelModeRoute", "isTravelMode", "openTravelOverview", "refreshTravelMode",
     "travelModeTrips", "renderTravelCountries", "beginTabSlide", "moveTabSlide", "finishTabSlide", "isTabSlideBusy",
     "closeAddSheet",
@@ -94,6 +100,18 @@ Kostentracker.module({
                 "settingsDesignView",
                 "settingsKategorienView",
                 "settingsBackupView",
+                "settingsKategorienListeView",
+                "settingsHaendlerView",
+                "settingsQuickBereicheView",
+                "settingsQuickFavoritenView",
+                "settingsQuickBetraegeView",
+                "settingsStartseiteView",
+                "settingsFarbmodusView",
+                "settingsButtonsView",
+                "settingsGesturesView",
+                "settingsSicherungView",
+                "settingsBackupDateiView",
+                "settingsLoeschenView",
                 "serverSettingsView"
             ];
 
@@ -147,13 +165,44 @@ Kostentracker.module({
             }
         }
 
+        // Einstellungen mit mehreren Themen: erst eine Auswahl, dann je Thema eine eigene Seite.
+        const SETTINGS_AUSWAHL = ["settingsKategorienView", "settingsQuickAddView", "settingsDesignView", "settingsBackupView"];
+
+        // Kleine Zeilen in der Auswahl zeigen, was gerade eingestellt ist.
+        function renderSettingsAuswahl() {
+            const text = (id, wert) => { const el = document.getElementById(id); if (el) el.textContent = wert; };
+            dependencies.renderDesignMenuStatus();
+            dependencies.renderGestureSettings();
+            text("settingsKategorienMenuSub", `${dependencies.alltagKategorien("haushalt").length} Haushalt · ${dependencies.alltagKategorien("freizeit").length} Freizeit`);
+            const bereiche = dependencies.getQuickAddFavoriten().length;
+            text("settingsQuickBereicheMenuSub", bereiche === 1 ? "1 Bereich aktiv" : `${bereiche} Bereiche aktiv`);
+            text("settingsQuickBetraegeMenuSub", dependencies.getQuickAmounts().map(wert => dependencies.formatInputBetrag(wert) + " €").join(" · "));
+            const offen = document.getElementById("storageV2Conflicts")?.childElementCount || 0;
+            text("settingsSicherungMenuSub", offen ? `${offen} ${offen === 1 ? "Änderung" : "Änderungen"} prüfen` : "Stände auf dem Server");
+        }
+
+        // Öffnet eine Auswahl oder Themenseite. Kategorien und Händler haben eigene Öffner in ihren Dateien.
+        function openSettingsSeite(id) {
+            show(id);
+            if (id === "settingsBackupView" || ["settingsSicherungView", "settingsBackupDateiView", "settingsLoeschenView"].includes(id)) {
+                dependencies.setBackupStatus("");
+                dependencies.prepareStorageSettings();
+            }
+            if (id === "settingsDesignView" || ["settingsStartseiteView", "settingsFarbmodusView", "settingsButtonsView"].includes(id)) dependencies.renderDesignSettings();
+            if (id === "settingsGesturesView") dependencies.renderGestureSettings();
+            if (id === "settingsQuickBereicheView" || id === "settingsQuickFavoritenView") dependencies.renderQuickAddSettings();
+            if (id === "settingsQuickBetraegeView") dependencies.renderQuickAmountSettings();
+            if (SETTINGS_AUSWAHL.includes(id)) renderSettingsAuswahl();
+        }
+
         function prepareSettingsBackPreview(id) {
             if (id === "home") {
                 dependencies.verarbeiteFaelligeGeplanteAusgaben();
                 dependencies.renderHomeUebersicht();
             } else if (id === "settingsView") {
-                dependencies.renderDesignMenuStatus();
-                dependencies.renderGestureSettings();
+                // Hauptseite der Einstellungen: nur feste Texte, nichts zu aktualisieren.
+            } else if (SETTINGS_AUSWAHL.includes(id)) {
+                renderSettingsAuswahl();
             } else return false;
             return true;
         }
@@ -202,10 +251,6 @@ Kostentracker.module({
 
         function openSettings() {
             show("settingsView");
-            if (context.session.backSwipePreparedView !== "settingsView") {
-                dependencies.renderDesignMenuStatus();
-                dependencies.renderGestureSettings();
-            }
         }
 
         function openSettingsBudget() {
@@ -218,21 +263,9 @@ Kostentracker.module({
             dependencies.renderNextSalarySettings();
         }
 
-        function openSettingsQuickAdd() {
-            show("settingsQuickAddView");
-            dependencies.renderQuickAddSettings();
-            dependencies.renderQuickAmountSettings();
-        }
-
         function openSettingsWarnings() {
             show("settingsWarningsView");
             dependencies.renderWarnSettings();
-        }
-
-        function openSettingsDesign() {
-            show("settingsDesignView");
-            dependencies.renderDesignSettings();
-            dependencies.renderGestureSettings();   // Gesten stehen jetzt auf derselben Seite
         }
 
         function openReisen() {
@@ -518,5 +551,5 @@ Kostentracker.module({
             swipe = null;
         }, {passive: true});
 
-return { prepareSettingsBackPreview, prepareBackCategoryPreview, prepareTabSwipeTargets, monatZuZahl, safeId, show, goHome, openUebersicht, openSparenInvestieren, openGeplanteAusgaben, openStatistik, openSettings, openSettingsBudget, openSettingsQuickAdd, openSettingsWarnings, openSettingsDesign, openReisen, openVersicherungen, openHaushalt, openFreizeit, openAusgabenArchiv, closeAusgabenArchiv, openEinnahmen, openKosten, hideAllViews, toggleKostenDetails, toggleFaelligDetails };
+return { prepareSettingsBackPreview, prepareBackCategoryPreview, prepareTabSwipeTargets, monatZuZahl, safeId, show, goHome, openUebersicht, openSparenInvestieren, openGeplanteAusgaben, openStatistik, openSettings, openSettingsSeite, openSettingsBudget, openSettingsWarnings, openReisen, openVersicherungen, openHaushalt, openFreizeit, openAusgabenArchiv, closeAusgabenArchiv, openEinnahmen, openKosten, hideAllViews, toggleKostenDetails, toggleFaelligDetails };
 });

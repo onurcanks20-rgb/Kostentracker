@@ -1458,11 +1458,7 @@
         .settings-page-card h3 { margin:0 0 12px; font-size:17px; }
         .settings-page-card label:first-child { margin-top:0; }
         @media (max-width:600px) {
-            #settingsView .container,
-            #settingsBudgetView .container,
-            #settingsQuickAddView .container,
-            #settingsWarningsView .container,
-            #settingsBackupView .container {
+            :is(#settingsView,[id^="settings"].settings-subpage) .container {
                 width:100%; max-width:none; margin:0; padding:14px 16px calc(28px + env(safe-area-inset-bottom));
                 border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
             }
@@ -2125,8 +2121,7 @@ button:disabled { opacity:.5; cursor:default; }
 .merchant-remember {display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px;}
 .merchant-remember input {width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--primary);}
 .merchant-remember:has(input:disabled) {opacity:.5;}
-#settingsKategorienView summary {cursor:pointer;min-height:44px;line-height:1.5;}
-@media(max-width:600px){#settingsKategorienView .container {width:100%;max-width:none;margin:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}}
+#settingsHaendlerView summary {cursor:pointer;min-height:44px;line-height:1.5;}
 
 /* Compact status for the existing server connection. */
 .home-sync-status {display:block;width:auto;margin:-8px 0 10px auto;padding:2px 0;border:0;background:transparent;color:var(--text);opacity:.65;font-size:12px;font-weight:400;text-align:right;}
@@ -2546,27 +2541,27 @@ body:has(#freshCostDialog[open], #categoryEditDialog[open], #categoryAddDialog[o
     border:0;border-radius:50%;background:var(--secondary);color:var(--text);font-size:22px;
 }
 #settingsView .settings-section-head { margin:20px 2px 10px;color:var(--settings-muted);opacity:1;font-size:11px;font-weight:600;letter-spacing:.08em; }
-#settingsView .settings-menu { gap:6px;margin-top:0; }
-#settingsView .settings-menu-item {
+:is(#settingsView,.settings-subpage) .settings-menu { gap:6px;margin-top:0; }
+:is(#settingsView,.settings-subpage) .settings-menu-item {
     grid-template-columns:32px minmax(0,1fr) 16px;gap:12px;
     min-height:66px;margin:0;padding:12px;
     border:0;border-radius:12px;background:var(--settings-surface);color:var(--text);box-shadow:none;
 }
-:root[data-theme="light"] #settingsView .settings-menu-item { background:#fff !important; }
-#settingsView .settings-menu-icon { width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary); }
-#settingsView .settings-menu-icon .alltag-icon { width:19px;height:19px; }
-#settingsView .settings-menu-title { font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere; }
-#settingsView .settings-menu-sub { margin-top:4px;color:var(--settings-muted);opacity:1;font-size:12px;font-weight:400;line-height:1.4; }
-#settingsView .settings-menu-chevron { display:grid;place-items:center;color:var(--settings-muted);opacity:.65; }
-#settingsView .settings-menu-chevron .alltag-icon { width:16px;height:16px; }
-#settingsView .settings-menu-item:focus-visible,#settingsView .page-info-button:focus-visible { outline:2px solid var(--primary);outline-offset:2px; }
-#settingsView .settings-menu-item:active { filter:brightness(.94); }
+:root[data-theme="light"] :is(#settingsView,.settings-subpage) .settings-menu-item { background:#fff !important; }
+:is(#settingsView,.settings-subpage) .settings-menu-icon { width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary); }
+:is(#settingsView,.settings-subpage) .settings-menu-icon .alltag-icon { width:19px;height:19px; }
+:is(#settingsView,.settings-subpage) .settings-menu-title { font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere; }
+:is(#settingsView,.settings-subpage) .settings-menu-sub { margin-top:4px;color:var(--settings-muted);opacity:1;font-size:12px;font-weight:400;line-height:1.4; }
+:is(#settingsView,.settings-subpage) .settings-menu-chevron { display:grid;place-items:center;color:var(--settings-muted);opacity:.65; }
+:is(#settingsView,.settings-subpage) .settings-menu-chevron .alltag-icon { width:16px;height:16px; }
+:is(#settingsView,.settings-subpage) .settings-menu-item:focus-visible,#settingsView .page-info-button:focus-visible { outline:2px solid var(--primary);outline-offset:2px; }
+:is(#settingsView,.settings-subpage) .settings-menu-item:active { filter:brightness(.94); }
 #settingsView #appUpdateStatus { margin:0 12px 4px;color:var(--settings-muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere; }
 #settingsView #appUpdateStatus:empty { display:none; }
 @media(max-width:360px) {
     #settingsView .topbar h2 { font-size:22px; }
-    #settingsView .settings-menu-item { grid-template-columns:28px minmax(0,1fr) 14px;gap:8px;padding:11px 10px; }
-    #settingsView .settings-menu-icon { width:28px;height:28px; }
+    :is(#settingsView,.settings-subpage) .settings-menu-item { grid-template-columns:28px minmax(0,1fr) 14px;gap:8px;padding:11px 10px; }
+    :is(#settingsView,.settings-subpage) .settings-menu-icon { width:28px;height:28px; }
 }
 
 /* Einstellungs-Unterseiten: einheitlich mit Übersicht und Kategorien. */
@@ -3183,11 +3178,11 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 @media(max-width:360px) { .recurring-change-row { grid-template-columns:minmax(0,1fr); } }
 
 /* Design settings: separate cards on the light page background. */
-:root[data-theme="light"] #settingsDesignView > .container {
+:root[data-theme="light"] [id^="settings"].settings-subpage > .container {
     background:transparent;
     box-shadow:none;
 }
-:root[data-theme="light"] #settingsDesignView :is(.design-choice-list,.action-color-grid) {
+:root[data-theme="light"] .settings-subpage :is(.design-choice-list,.action-color-grid) {
     background:transparent;
 }
 
@@ -3452,9 +3447,6 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 #alltagKategorienStatus:empty { display:none; }
 #alltagKategorienStatus { margin:0 2px 8px; }
 
-/* Zwischenüberschrift auf zusammengelegten Einstellungsseiten (Händlerzuordnung, Gesten) */
-.settings-subpage .kategorie-abschnitt { margin:22px 2px 8px; color:var(--settings-muted); opacity:1; font-size:11px; font-weight:600; letter-spacing:.08em; }
-
 /* Startseite "Wochenring" (Einstellungen > Design & Gesten). Klassisch blendet die Zusatzteile nur aus. */
 .week-ring, .week-ring-label, .home-gespart-card, .week-days, .home-tage, .week-nav, .week-past-title, .week-past-sum, #home .calc-row.nur-wochenring { display:none; }
 :root[data-startseite="wochenring"] #home.home-dashboard:not(.travel-mode) .calc-row.nur-wochenring { display:flex; }
@@ -3531,3 +3523,19 @@ body.travel-mode .travel-mode-rate-refresh { width:44px;min-height:44px;padding:
 :root[data-startseite="wochentage"] #home.home-dashboard:not(.travel-mode) .fruehere-woche .week-past-title { display:block;font-size:15px;font-weight:600;white-space:nowrap; }
 :root[data-startseite="wochentage"] #home.home-dashboard:not(.travel-mode) .fruehere-woche .week-past-sum { display:block;min-height:53px;margin-top:10px;color:var(--home-muted);font-size:13px;line-height:1.4; }
 :root[data-startseite="wochentage"] #home.home-dashboard:not(.travel-mode) .week-past-sum strong { display:block;color:var(--text);font-size:26px;font-weight:650;line-height:1.2;letter-spacing:-.025em; }
+/* Tag antippen: Buchungen des Tages im Fenster von unten. */
+:root[data-startseite="wochentage"] #home.home-dashboard:not(.travel-mode) button.week-day { width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;touch-action:manipulation; }
+:root[data-startseite="wochentage"] #home.home-dashboard:not(.travel-mode) button.week-day:focus-visible { outline:2px solid var(--primary);outline-offset:3px; }
+#dayBookingsSheet h3 { margin-bottom:8px;font-size:21px; }
+.day-bookings-list { max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain;margin:0 0 6px; }
+.day-booking-row { display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid rgba(128,128,128,.22); }
+.day-booking-row:last-child { border-bottom:0; }
+.day-booking-icon { display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary); }
+.day-booking-icon .alltag-icon { width:19px;height:19px; }
+.day-booking-main { display:flex;flex-direction:column;gap:3px;min-width:0; }
+.day-booking-main > strong { overflow-wrap:anywhere;font-size:16px;font-weight:600;line-height:1.3; }
+.day-booking-main > span { font-size:13px;line-height:1.4;opacity:.68;overflow-wrap:anywhere; }
+.day-booking-amount { white-space:nowrap;font-size:16px;font-weight:650; }
+.day-bookings-planned { display:flex;justify-content:space-between;gap:12px;padding:4px 2px 0;font-size:13px;opacity:.72; }
+.day-bookings-planned.hidden { display:none; }
+:root[data-theme="light"] #dayBookingsSheet .week-preview-total { border-top-color:rgba(0,0,0,.14); }

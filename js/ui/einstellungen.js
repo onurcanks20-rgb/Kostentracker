@@ -1,8 +1,6 @@
 Kostentracker.module({
   "id": "js/ui/einstellungen.js",
   "dependencies": [
-    "setBackupStatus",
-    "prepareStorageSettings",
     "show",
     "speichern"
   ],
@@ -186,16 +184,12 @@ Kostentracker.module({
         }
 
         function renderDesignMenuStatus() {
+            const start = document.getElementById("settingsStartMenuSub");
+            if (start) start.textContent = { klassisch: "Klassisch", wochenring: "Wochenring", wochentage: "Wochentage" }[getStartDesign()];
             const sub = document.getElementById("settingsDesignMenuSub");
             if (!sub) return;
             const mode = getDesignMode();
             sub.textContent = mode === "dunkel" ? "Dunkles Erscheinungsbild" : mode === "hell" ? "Helles Erscheinungsbild" : "Systemeinstellung verwenden";
-        }
-
-        function openSettingsBackup() {
-            dependencies.show("settingsBackupView");
-            dependencies.setBackupStatus("");
-            dependencies.prepareStorageSettings();
         }
 
         const HELP_CONTENT = {
@@ -203,9 +197,13 @@ Kostentracker.module({
     "title": "Reservierte Ausgaben",
     "html": "<p>Die Summe zeigt reservierte Ausgaben in der aktuellen Gehaltsperiode. Nur Einträge mit „Vom Frei verfügbar abziehen: Ja“ werden dafür berücksichtigt.</p><p>„Nur vorgemerkt“ verändert deinen verfügbaren Betrag nicht. Die Einstellung und die Wiederholung findest du in den Details des Eintrags.</p>"
   },
-  "settingsKategorienView": {
-    "title": "Kategorien & Händler",
-    "html": "<p>Oben verwaltest du die Kategorien für Haushalt und Freizeit. Umbenennen ändert alle bisherigen Einträge mit, Löschen verschiebt sie nach „Sonstiges“. „Sonstiges“ bleibt immer erhalten.</p><h4>Händlerzuordnung</h4><p>Bekannte Händler werden automatisch erkannt. Unbekannte Zahlungen bleiben in der Prüfung, bis du Bereich und Kategorie auswählst.</p><p>Mit „Für diesen Händler merken“ gilt deine Auswahl auch für kommende Zahlungen mit demselben Händlernamen. Groß-/Kleinschreibung und Satzzeichen werden vereinheitlicht. Deine eigenen Regeln haben Vorrang vor den mitgelieferten Zuordnungen.</p><p>Hier kannst du eigene Regeln ergänzen, bearbeiten oder löschen. Bereits gespeicherte Buchungen werden dadurch nicht verschoben. Die Regeln sind Teil deiner Datensicherung.</p><p>Die Reiseprüfung und die Prüfung von Fixkosten bleiben erhalten. Eine Händlerregel legt kein dauerhaftes Reiseland fest. Im eindeutigen Reisezeitraum wird die passende Reisekategorie verwendet. Auf Reisezahlungen lassen sich Regeln nicht direkt speichern; lege dafür hier eine Alltagszuordnung an.</p>"
+  "settingsKategorienListeView": {
+    "title": "Kategorien",
+    "html": "<p>Hier verwaltest du die Kategorien für Haushalt und Freizeit. Umbenennen ändert alle bisherigen Einträge mit, Löschen verschiebt sie nach „Sonstiges“. „Sonstiges“ bleibt immer erhalten.</p>"
+  },
+  "settingsHaendlerView": {
+    "title": "Händler",
+    "html": "<p>Bekannte Händler werden automatisch erkannt. Unbekannte Zahlungen bleiben in der Prüfung, bis du Bereich und Kategorie auswählst.</p><p>Mit „Für diesen Händler merken“ gilt deine Auswahl auch für kommende Zahlungen mit demselben Händlernamen. Groß-/Kleinschreibung und Satzzeichen werden vereinheitlicht. Deine eigenen Regeln haben Vorrang vor den mitgelieferten Zuordnungen.</p><p>Hier kannst du eigene Regeln ergänzen, bearbeiten oder löschen. Bereits gespeicherte Buchungen werden dadurch nicht verschoben. Die Regeln sind Teil deiner Datensicherung.</p><p>Die Reiseprüfung und die Prüfung von Fixkosten bleiben erhalten. Eine Händlerregel legt kein dauerhaftes Reiseland fest. Im eindeutigen Reisezeitraum wird die passende Reisekategorie verwendet. Auf Reisezahlungen lassen sich Regeln nicht direkt speichern; lege dafür hier eine Alltagszuordnung an.</p>"
   },
   "settingsView": {
     "title": "Einstellungen",
@@ -219,9 +217,17 @@ Kostentracker.module({
     "title": "Budget & Gehalt",
     "html": "<p>Das Startgehalt wird getrennt für jeden Gehaltszeitraum gespeichert.</p><p>Sobald deine Lohnabrechnung da ist, kannst du das tatsächliche Datum und den Betrag für das nächste Gehalt vormerken. Der neue Gehaltszeitraum beginnt erst, wenn du den Eingang bestätigst.</p><p>Dieser Tag bleibt der Standard, falls du kein konkretes nächstes Gehalt eingetragen hast. Fällt er auf Samstag oder Sonntag, verwendet die App weiterhin automatisch den folgenden Montag.</p>"
   },
-  "settingsQuickAddView": {
-    "title": "Schnelleingabe",
-    "html": "<p>Lege fest, was unter „Abrechnung hinzufügen“ erscheint und in welcher Reihenfolge.</p><p>Diese vier Beträge erscheinen bei Haushalt, Freizeit und Reisen in der Schnelleingabe.</p>"
+  "settingsQuickBereicheView": {
+    "title": "Bereiche & Reihenfolge",
+    "html": "<p>Lege fest, was unter „Abrechnung hinzufügen“ erscheint und in welcher Reihenfolge.</p>"
+  },
+  "settingsQuickFavoritenView": {
+    "title": "Startseiten-Favoriten",
+    "html": "<p>Diese Kacheln erscheinen auf der Startseite unter „Schnell hinzufügen“.</p>"
+  },
+  "settingsQuickBetraegeView": {
+    "title": "Schnellbeträge",
+    "html": "<p>Diese vier Beträge erscheinen bei Haushalt, Freizeit und Reisen in der Schnelleingabe.</p>"
   },
   "settingsWarningsView": {
     "title": "Erinnerung",
@@ -231,13 +237,29 @@ Kostentracker.module({
     "title": "Gesten",
     "html": "<p>Ein Rechts-Swipe führt die gewählte Aktion aus. „Kopieren“ ist in allen Buchungsbereichen verfügbar. Es öffnet ein vorausgefülltes Formular mit aktuellem Datum und aktueller Uhrzeit. Prüfe oder ändere die Angaben und bestätige erst über die Speichertaste des jeweiligen Formulars.</p><p>Ausgeblendete Einträge bleiben in Summen und Budgets enthalten. Du kannst sie jederzeit im Archiv wieder einblenden.</p>"
   },
-  "settingsDesignView": {
-    "title": "Design & Gesten",
-    "html": "<p>Wähle, ob der Kostentracker dunkel, hell oder automatisch passend zu deinem iPhone dargestellt wird.</p><p>Oben kannst du alle Farben gleichzeitig setzen. Darunter lässt sich jede Aktion bei Bedarf einzeln anpassen.</p><p>„Alle Buttons, Schalter & Haken“ setzt Hinzufügen/Speichern, Bearbeiten, Verschieben sowie aktive Schalter und Auswahlhaken auf dieselbe Farbe. Darunter kannst du einzelne Farben wieder abweichend wählen. Erst mit „Farben speichern“ wird die Auswahl dauerhaft übernommen. Löschen bleibt bewusst rot.</p><h4>Gesten</h4><p>Ein Rechts-Swipe führt die gewählte Aktion aus. „Kopieren“ ist in allen Buchungsbereichen verfügbar. Es öffnet ein vorausgefülltes Formular mit aktuellem Datum und aktueller Uhrzeit. Prüfe oder ändere die Angaben und bestätige erst über die Speichertaste des jeweiligen Formulars.</p><p>Ausgeblendete Einträge bleiben in Summen und Budgets enthalten. Du kannst sie jederzeit im Archiv wieder einblenden.</p>"
+  "settingsStartseiteView": {
+    "title": "Startseite",
+    "html": "<p>Wähle, wie die Startseite aufgebaut ist. Die Beträge werden in allen drei Varianten gleich berechnet.</p>"
   },
-  "settingsBackupView": {
-    "title": "Daten & Sicherung",
-    "html": "<p>Hier findest du deine Server-Sicherungsstände und die Datei-Backups. Ein Sicherungsstand zeigt beim Antippen zuerst eine Änderungsvorschau. Erst über „Diesen Stand wiederherstellen“ wird der gesamte Stand übernommen und mit dem Server abgeglichen. Der aktuelle Stand wird vorher zusätzlich gesichert.</p><p>Automatisch entsteht beim erfolgreichen Abgleich höchstens ein Stand pro UTC-Tag. Manuelle Stände kannst du zusätzlich erstellen. Die neuesten 14 bleiben erhalten.</p><p>Unter Server & Synchronisierung verwaltest du Zugang und Verbindung.</p><p>Sichere alle Einträge und Einstellungen in einer Datei. Diese kannst du später auf diesem oder einem neuen Gerät wieder einspielen.</p><p>Beim Wiederherstellen werden die aktuell gespeicherten App-Daten durch das gewählte Backup ersetzt.</p><p>Löscht alle Ausgaben, Einnahmen, Fixkosten, Versicherungen sowie Spar- und Investitionseinträge aus allen Zeiträumen, einschließlich der Reiseeinträge. Länder, Kategorien, Budgets und Einstellungen bleiben erhalten. Erstelle vorher ein Backup, wenn du die Einträge später wiederherstellen möchtest.</p>"
+  "settingsFarbmodusView": {
+    "title": "Design",
+    "html": "<p>Wähle, ob der Kostentracker dunkel, hell oder automatisch passend zu deinem iPhone dargestellt wird.</p>"
+  },
+  "settingsButtonsView": {
+    "title": "Buttons",
+    "html": "<p>Oben kannst du alle Farben gleichzeitig setzen. Darunter lässt sich jede Aktion bei Bedarf einzeln anpassen.</p><p>„Alle Buttons, Schalter & Haken“ setzt Hinzufügen/Speichern, Bearbeiten, Verschieben sowie aktive Schalter und Auswahlhaken auf dieselbe Farbe. Darunter kannst du einzelne Farben wieder abweichend wählen. Erst mit „Farben speichern“ wird die Auswahl dauerhaft übernommen. Löschen bleibt bewusst rot.</p>"
+  },
+  "settingsSicherungView": {
+    "title": "Sicherungsstände",
+    "html": "<p>Hier findest du deine Server-Sicherungsstände. Ein Sicherungsstand zeigt beim Antippen zuerst eine Änderungsvorschau. Erst über „Diesen Stand wiederherstellen“ wird der gesamte Stand übernommen und mit dem Server abgeglichen. Der aktuelle Stand wird vorher zusätzlich gesichert.</p><p>Automatisch entsteht beim erfolgreichen Abgleich höchstens ein Stand pro UTC-Tag. Manuelle Stände kannst du zusätzlich erstellen. Die neuesten 14 bleiben erhalten.</p><p>Unter Server & Synchronisierung verwaltest du Zugang und Verbindung.</p>"
+  },
+  "settingsBackupDateiView": {
+    "title": "Backup-Datei",
+    "html": "<p>Sichere alle Einträge und Einstellungen in einer Datei. Diese kannst du später auf diesem oder einem neuen Gerät wieder einspielen.</p><p>Beim Wiederherstellen werden die aktuell gespeicherten App-Daten durch das gewählte Backup ersetzt.</p>"
+  },
+  "settingsLoeschenView": {
+    "title": "Alle Einträge löschen",
+    "html": "<p>Löscht alle Ausgaben, Einnahmen, Fixkosten, Versicherungen sowie Spar- und Investitionseinträge aus allen Zeiträumen, einschließlich der Reiseeinträge. Länder, Kategorien, Budgets und Einstellungen bleiben erhalten. Erstelle vorher ein Backup, wenn du die Einträge später wiederherstellen möchtest.</p>"
   },
   "globalArchivView": {
     "title": "Archiv",
@@ -326,5 +348,5 @@ Kostentracker.module({
             }
         });
 
-return { openAccessibleDialog, closeAccessibleDialog, openPageInfo, closePageInfo, getDesignMode, resolveDesignTheme, applyDesignTheme, setDesignMode, getStartDesign, setStartDesign, normalizeActionColor, getActionColors, applyActionColors, setActionColorStatus, readActionColorInputs, previewCommonActionColor, previewActionColor, saveActionColorsFromInputs, saveCommonActionColor, saveActionColor, resetActionColors, renderDesignSettings, renderDesignMenuStatus, openSettingsBackup };
+return { openAccessibleDialog, closeAccessibleDialog, openPageInfo, closePageInfo, getDesignMode, resolveDesignTheme, applyDesignTheme, setDesignMode, getStartDesign, setStartDesign, normalizeActionColor, getActionColors, applyActionColors, setActionColorStatus, readActionColorInputs, previewCommonActionColor, previewActionColor, saveActionColorsFromInputs, saveCommonActionColor, saveActionColor, resetActionColors, renderDesignSettings, renderDesignMenuStatus };
 });

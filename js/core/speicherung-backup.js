@@ -130,8 +130,8 @@ Kostentracker.module({
         }
 
         function setBackupStatus(text) {
-            const el = document.getElementById("backupStatus");
-            if (el) el.textContent = text || "";
+            // Steht auf "Backup-Datei" und auf "Alle Einträge löschen" (dort gibt es "Vorher Backup erstellen").
+            document.querySelectorAll(".backup-status").forEach(el => { el.textContent = text || ""; });
         }
 
         async function exportBackup(modus) {

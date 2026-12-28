@@ -117,7 +117,7 @@ Kostentracker.module({
                 });
 
             if (!sortierteFixkosten.length && context.repository.view["Laufende Kosten"].fix.length > 0 && !suche) {
-                div.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👁️‍🗨️</div><div class="empty-state-title">Alle Fixkosten sind ausgeblendet</div><div class="empty-state-text">Unter Einstellungen → Gesten → Ausgeblendete verwalten kannst du sie wieder einblenden.</div></div>`;
+                div.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👁️‍🗨️</div><div class="empty-state-title">Alle Fixkosten sind ausgeblendet</div><div class="empty-state-text">Unter Einstellungen → Archiv → Ausgeblendete Einträge anzeigen kannst du sie wieder einblenden.</div></div>`;
             }
 
             let letzteFixkostenGruppe = null;

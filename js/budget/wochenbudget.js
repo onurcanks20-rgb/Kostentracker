@@ -2,8 +2,11 @@ Kostentracker.module({
   "id": "js/budget/wochenbudget.js",
   "dependencies": [
     "addDays",
+    "alltagCategoryIcon",
     "berechneSparBudgetStatus",
+    "compareEntriesNewest",
     "einnahmenZahlungenImZeitraum",
+    "escapeHtml",
     "formatBetrag",
     "formatBetragText",
     "formatDatum",
@@ -16,9 +19,11 @@ Kostentracker.module({
     "getStartgehalt",
     "haushaltImZeitraum",
     "isoAusDate",
+    "istEintragAusgeblendet",
     "laufendeKostenImZeitraum",
     "parseBetrag",
     "parseISODate",
+    "renderEntryTime",
     "startOfToday",
     "versicherungsZahlungenImZeitraum",
     "rundeCent",
@@ -207,6 +212,8 @@ Kostentracker.module({
                 const tag = dependencies.addDays(montag, i);
                 return {
                     name,
+                    datum: dependencies.isoAusDate(tag),
+                    antippbar: tag <= heute && alltagImZeitraum(tag, tag).length > 0,
                     summe: tag <= heute ? wochenAlltagSumme(tag, tag) : 0,
                     heute: tag.getTime() === heute.getTime(),
                     // Kommt das Gehalt mitten in der Woche, zählen die Tage davor nicht zum neuen Wochenbudget.
@@ -215,8 +222,9 @@ Kostentracker.module({
             });
             const hoechster = Math.max(1, ...tage.map(tag => tag.summe));
             const euro = summe => Math.round(summe).toLocaleString("de-DE") + " €";
-            host.innerHTML = tage.map(tag => `<div class="week-day${tag.summe > 0 ? " hat-ausgaben" : ""}${tag.heute ? " ist-heute" : ""}${tag.vorGehalt ? " vor-gehalt" : ""}">
-                <span>${tag.summe > 0 ? euro(tag.summe) : ""}</span><i style="height:${tag.summe > 0 ? Math.max(6, Math.round(tag.summe / hoechster * 60)) : 4}px"></i><b>${tag.name}</b></div>`).join("");
+            // Tage mit Buchungen sind Knöpfe und öffnen die Liste des Tages.
+            host.innerHTML = tage.map(tag => `<${tag.antippbar ? `button type="button" onclick="openTagesBuchungen('${tag.datum}')" data-tag="${tag.datum}" aria-label="${tag.name}, ${euro(tag.summe)}, Buchungen anzeigen"` : "div"} class="week-day${tag.summe > 0 ? " hat-ausgaben" : ""}${tag.heute ? " ist-heute" : ""}${tag.vorGehalt ? " vor-gehalt" : ""}">
+                <span>${tag.summe > 0 ? euro(tag.summe) : ""}</span><i style="height:${tag.summe > 0 ? Math.max(6, Math.round(tag.summe / hoechster * 60)) : 4}px"></i><b>${tag.name}</b></${tag.antippbar ? "button" : "div"}>`).join("");
             host.setAttribute("aria-label", "Ausgaben pro Tag: " + tage.map(tag => `${tag.name} ${euro(tag.summe)}`).join(", "));
 
             host.closest(".week-summary-card")?.classList.toggle("fruehere-woche", frueher);
@@ -227,8 +235,54 @@ Kostentracker.module({
             const vor = document.getElementById("homeWeekForward");
             const zurueck = document.getElementById("homeWeekBack");
             if (vor) vor.disabled = !frueher;
+            if (offenerTag) renderTagesBuchungen();
             // Vor der ersten Buchung gibt es nichts mehr zu sehen.
             if (zurueck) zurueck.disabled = !alltagImZeitraum(new Date(2000, 0, 1), dependencies.addDays(montag, -1)).length;
+        }
+
+        // Alle Buchungen eines Tages, mit genauen Beträgen. Reisekosten zählen nicht zum Wochenbudget und fehlen hier.
+        let offenerTag = "";
+
+        function renderTagesBuchungen() {
+            const tag = dependencies.parseISODate(offenerTag);
+            const liste = document.getElementById("dayBookingsList");
+            if (!tag || !liste) return;
+            const alle = [
+                ...dependencies.haushaltImZeitraum(tag, tag).map(entry => ({ entry, type: "haushalt" })),
+                ...dependencies.freizeitImZeitraum(tag, tag).map(entry => ({ entry, type: "freizeit" }))
+            ].sort((a, b) => dependencies.compareEntriesNewest(a.entry, b.entry));
+            const summe = eintraege => dependencies.rundeCent(eintraege.reduce((wert, { entry }) => wert + entry.betrag, 0));
+            const sichtbar = alle.filter(({ entry, type }) => !dependencies.istEintragAusgeblendet(type, entry.id));
+            const versteckt = alle.filter(eintrag => !sichtbar.includes(eintrag));
+            const zeile = (icon, titel, unterzeile, betrag) => `<div class="day-booking-row"><span class="day-booking-icon">${icon}</span><div class="day-booking-main"><strong>${titel}</strong><span>${unterzeile}</span></div><strong class="day-booking-amount">${dependencies.formatBetrag(betrag)}</strong></div>`;
+            liste.innerHTML = sichtbar.map(({ entry }) => {
+                const kategorie = entry.kategorie || "Sonstiges";
+                return zeile(dependencies.alltagCategoryIcon(kategorie), dependencies.escapeHtml(entry.text || entry.name || kategorie),
+                    dependencies.escapeHtml(kategorie) + dependencies.renderEntryTime(entry, true), entry.betrag);
+            }).join("")
+                + (versteckt.length ? zeile(dependencies.alltagCategoryIcon(""), "Ausgeblendet", `${versteckt.length} ${versteckt.length === 1 ? "Eintrag" : "Einträge"}`, summe(versteckt)) : "")
+                + (alle.length ? "" : '<div class="week-preview-empty">Keine Buchungen an diesem Tag.</div>');
+
+            document.getElementById("dayBookingsTitle").textContent = tag.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+            document.getElementById("dayBookingsTotal").innerHTML = dependencies.formatBetrag(summe(alle));
+            // Eingeplantes Geld wurde schon vorher abgezogen und steckt deshalb nicht im Balken.
+            const eingeplant = dependencies.rundeCent(alle.reduce((wert, { entry }) => wert + geplanterWochenAnteil(entry), 0));
+            document.getElementById("dayBookingsPlannedRow").classList.toggle("hidden", eingeplant === 0);
+            document.getElementById("dayBookingsPlanned").innerHTML = dependencies.formatBetrag(eingeplant);
+        }
+
+        function openTagesBuchungen(datum) {
+            offenerTag = datum;
+            renderTagesBuchungen();
+            document.getElementById("dayBookingsSheet")?.classList.remove("hidden");
+            document.getElementById("dayBookingsList")?.scrollTo(0, 0);
+            document.getElementById("dayBookingsClose")?.focus({ preventScroll: true });
+        }
+
+        function closeTagesBuchungen() {
+            document.getElementById("dayBookingsSheet")?.classList.add("hidden");
+            document.querySelector(`#homeWeekDays [data-tag="${offenerTag}"]`)?.focus({ preventScroll: true });
+            offenerTag = "";
         }
 
         function blaettereWoche(schritt) {
@@ -379,5 +433,5 @@ Kostentracker.module({
             if(input && document.activeElement!==input) input.value = start === "" ? "" : dependencies.formatInputBetrag(start);
         }
 
-return { blaettereWoche, verteileWochenBetraege, openWeekPreview, closeWeekPreview, alltagImZeitraum, montagDerWoche, wochenSegmente, renderBudgetUndWochen };
+return { blaettereWoche, openTagesBuchungen, closeTagesBuchungen, verteileWochenBetraege, openWeekPreview, closeWeekPreview, alltagImZeitraum, montagDerWoche, wochenSegmente, renderBudgetUndWochen };
 });

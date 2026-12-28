@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="main-backup-teile-v7">
+    <meta name="app-version" content="main-backup-teile-v9">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Kostentracker">
@@ -13,24 +13,24 @@
     <meta name="application-name" content="Kostentracker">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="icon-192.png" as="image" fetchpriority="high">
-    <link rel="preload" href="./js/app/ladebildschirm.js?v=main-backup-teile-v7" as="script">
+    <link rel="preload" href="./js/app/ladebildschirm.js?v=main-backup-teile-v9" as="script">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 
     <title>Kostentracker</title>
 
-    <script src="./js/core/datensatz-format.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/core/sicherungs-vergleich.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/core/lokale-datenbank.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/core/dienste.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/ui/kategorien-editor.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/ui/betrag-schutz.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/fixkosten-neu.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/ui/eingabeschutz.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/app/design-start.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+    <script src="./js/core/datensatz-format.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/core/sicherungs-vergleich.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/core/lokale-datenbank.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/core/dienste.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/ui/kategorien-editor.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/ui/betrag-schutz.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/fixkosten-neu.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/ui/eingabeschutz.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/app/design-start.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 
-    <link rel="stylesheet" href="./css/app.css?v=main-backup-teile-v7" media="print" data-app-style onload="this.dataset.loaded='true'" onerror="this.dataset.failed='true'">
+    <link rel="stylesheet" href="./css/app.css?v=main-backup-teile-v9" media="print" data-app-style onload="this.dataset.loaded='true'" onerror="this.dataset.failed='true'">
 
     <style id="bootSplashStyle">
       /* Paint the page canvas and safe-area background before app.css loads. */
@@ -63,7 +63,7 @@
   <div id="bootSplashLogo" class="boot-splash-logo"><img id="bootSplashIcon" src="icon-192.png" alt="" width="104" height="104" decoding="async" fetchpriority="high" hidden><span id="bootSplashFallback" class="boot-splash-fallback" hidden aria-hidden="true">💸</span></div>
   <div id="bootSplashError" class="boot-splash-error" hidden><p>App konnte nicht gestartet werden.</p><button type="button" onclick="location.reload()">Erneut laden</button></div>
 </div>
-<script src="./js/app/ladebildschirm.js?v=main-backup-teile-v7"></script>
+<script src="./js/app/ladebildschirm.js?v=main-backup-teile-v9"></script>
 
 
 <svg class="alltag-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="alltag-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="alltag-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="alltag-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="alltag-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="alltag-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="alltag-archive" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3zM9 13h6"/></symbol><symbol id="alltag-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol><symbol id="alltag-cart" viewBox="0 0 24 24"><path d="M3 3h2l3 12h10l3-9H6M9 18h.01M18 18h.01"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol><symbol id="alltag-fuel" viewBox="0 0 24 24"><path d="M4 21V4h9v17M3 21h12M4 10h9M16 5l3 3v10a2 2 0 0 1-4 0v-5h-2M17 6v4h3"/></symbol><symbol id="alltag-droplet" viewBox="0 0 24 24"><path d="M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12Z"/></symbol><symbol id="alltag-house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol><symbol id="alltag-food" viewBox="0 0 24 24"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M17 3c-3 3-3 8 0 9h3M20 3v18"/></symbol><symbol id="alltag-activity" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="alltag-gift" viewBox="0 0 24 24"><path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13"/><path d="M12 8C4 8 5 1 9 3c2 1 3 5 3 5s1-4 3-5c4-2 5 5-3 5Z"/></symbol><symbol id="alltag-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol><symbol id="alltag-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></symbol><symbol id="alltag-clipboard" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v5H8zM8 12h8M8 16h8"/></symbol><symbol id="alltag-chart" viewBox="0 0 24 24"><path d="M4 21V11h4v10M10 21V3h4v18M16 21V7h4v14"/></symbol><symbol id="alltag-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="alltag-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 7h8M8 11h8M8 15h4"/></symbol><symbol id="alltag-wallet" viewBox="0 0 24 24"><path d="M20 8H4V5h14v3M4 8v12h16V8M16 12h5v5h-5z"/></symbol><symbol id="alltag-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M14 14h3"/></symbol><symbol id="alltag-income" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol><symbol id="alltag-plane" viewBox="0 0 24 24"><path d="m3 10 8 2V4c0-2 2-2 2 0v8l8-2v3l-8 3v4l3 1v1l-4-1-4 1v-1l3-1v-4l-8-3z"/></symbol><symbol id="alltag-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/></symbol><symbol id="alltag-move" viewBox="0 0 24 24"><path d="M4 18v-5a4 4 0 0 1 4-4h12m-5-5 5 5-5 5"/></symbol><symbol id="alltag-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="alltag-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol><symbol id="alltag-transport" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 11h14M9 19l-2 3M15 19l2 3M9 15h.01M15 15h.01M12 3v8"/></symbol><symbol id="alltag-bed" viewBox="0 0 24 24"><path d="M3 21V7m18 14V7M3 17h18M3 12h18v5M6 12V5h12v7M6 8h5v4M13 8h5v4"/></symbol></defs></svg>
@@ -132,7 +132,8 @@
                     <div class="week-past-sum"><span>Ausgegeben</span> <strong id="homeWeekPastSum">0,00 €</strong></div>
                     <div class="home-week-balance"><span id="homeWeekPrefix">Noch</span> <strong id="homeWeekAmount" class="week-summary-amount">0,00 €</strong></div>
                     <div class="home-week-budget"><span id="homeWeekAllowance">von <span id="homeWeekBudgetStart">0,00 €</span> Wochenbudget</span><span id="homeWeekDeficitPeriod" class="hidden">Bis zum nächsten Gehalt</span></div>
-                    <div id="homeWeekDays" class="week-days" role="img"></div>
+                    <div id="homeWeekDays" class="week-days" role="group" onclick="if(event.target.closest('button')) event.stopPropagation()"
+                        onkeydown="event.stopPropagation()"></div>
                     <div id="homeWeekProgressRow" class="home-week-progress-row"><div id="homeWeekProgress" class="home-week-progress" role="progressbar" aria-label="Ausgegebenes Wochenbudget" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="homeWeekProgressFill"></span></div><span id="homeWeekProgressLabel">0 % ausgegeben</span></div>
                 </div>
                 <div class="home-salary-info">
@@ -275,12 +276,12 @@
 
             <div class="settings-section-head">Buchen</div>
             <div class="settings-menu">
-                <button class="settings-menu-item" type="button" onclick="openSettingsQuickAdd()">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsQuickAddView')">
                     <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m13 2-9 12h7l-1 8 10-13h-8z"/></svg></span>
-                    <span class="settings-menu-main"><span class="settings-menu-title">Schnelleingabe</span><span class="settings-menu-sub">Bereiche auswählen und Reihenfolge anpassen</span></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Schnelleingabe</span><span class="settings-menu-sub">Bereiche, Favoriten und Schnellbeträge</span></span>
                     <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
                 </button>
-                <button class="settings-menu-item" type="button" onclick="openMerchantSettings()">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsKategorienView')">
                     <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 17h7M16.5 13.5v7"/></svg></span>
                     <span class="settings-menu-main"><span class="settings-menu-title">Kategorien &amp; Händler</span><span class="settings-menu-sub">Eigene Kategorien und automatische Zuordnung</span></span>
                     <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
@@ -289,9 +290,9 @@
 
             <div class="settings-section-head">Darstellung &amp; Bedienung</div>
             <div class="settings-menu">
-                <button class="settings-menu-item" type="button" onclick="openSettingsDesign()">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsDesignView')">
                     <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a4 4 0 0 0 4-4c0-5-4-8-9-8Z"/><path d="M7 9h.01M11 6h.01M16 8h.01M6 13h.01"/></svg></span>
-                    <span class="settings-menu-main"><span class="settings-menu-title">Design &amp; Gesten</span><span class="settings-menu-sub"><span id="settingsDesignMenuSub">Systemeinstellung verwenden</span> · <span id="settingsGesturesMenuSub">Rechts-Swipe: Aus</span></span></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Design &amp; Gesten</span><span class="settings-menu-sub">Startseite, Hell/Dunkel, Buttons und Wischen</span></span>
                     <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
                 </button>
             </div>
@@ -308,9 +309,9 @@
                     <span class="settings-menu-main"><span class="settings-menu-title">Server &amp; Synchronisierung</span><span class="settings-menu-sub">Zugang, Verbindung und Benachrichtigungen</span></span>
                     <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
                 </button>
-                <button class="settings-menu-item" type="button" onclick="openSettingsBackup()">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsBackupView')">
                     <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h13l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8M14 5v2"/></svg></span>
-                    <span class="settings-menu-main"><span class="settings-menu-title">Daten &amp; Sicherung</span><span class="settings-menu-sub">Sicherungsstände und Backup-Dateien</span></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Daten &amp; Sicherung</span><span class="settings-menu-sub">Sicherungsstände, Backup-Datei und Löschen</span></span>
                     <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
                 </button>
             </div>
@@ -369,7 +370,7 @@
             <section id="serverRestoreNotice" class="server-restore-notice hidden" aria-labelledby="serverRestoreNoticeTitle">
                 <h3 id="serverRestoreNoticeTitle">Deine gespeicherten Daten sind da</h3>
                 <p>Stelle deine bisherigen Einträge wieder her, um neue Zahlungen zu übernehmen.</p>
-                <button type="button" onclick="openSettingsBackup()">Daten &amp; Sicherung öffnen</button>
+                <button type="button" onclick="openSettingsSeite('settingsBackupView')">Daten &amp; Sicherung öffnen</button>
             </section>
         </div>
     </div>
@@ -415,44 +416,121 @@
     </div>
 
     <div id="settingsKategorienView" class="settings-subpage hidden">
-      <div class="container">
-        <div class="topbar"><button class="back-btn" type="button" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button><h2 style="flex:1;">Kategorien &amp; Händler</h2><button class="page-info-button" type="button" onclick="openPageInfo('settingsKategorienView')" aria-label="Informationen zu Kategorien und Händlern">ⓘ</button></div>
-        <div id="alltagKategorienStatus" class="settings-note" role="status" aria-live="polite"></div>
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Kategorien &amp; Händler</h2>
+            </div>
+            <div class="settings-menu">
+                <button class="settings-menu-item" type="button" onclick="openAlltagKategorien()">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-tag"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Kategorien</span><span id="settingsKategorienMenuSub" class="settings-menu-sub">Anlegen, umbenennen und löschen</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openMerchantSettings()">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-cart"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Händler</span><span class="settings-menu-sub">Zahlungen automatisch zuordnen</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsKategorienListeView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsKategorienView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Kategorien</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsKategorienListeView')" aria-label="Informationen zu Kategorien">ⓘ</button>
+            </div>
+            <div id="alltagKategorienStatus" class="settings-note" role="status" aria-live="polite"></div>
         <div id="alltagKategorienListe"></div>
         <p class="settings-note kategorie-hinweis">Umbenennen ändert alle bisherigen Einträge mit. Löschen verschiebt die Einträge nach „Sonstiges“ – das Geld bleibt erhalten. Automatisch erkannte Händler (z. B. Aral → Tanken) gelten nur, solange es die Kategorie unter diesem Namen gibt; sonst landet die Zahlung in der Prüfung.</p>
-        <div class="settings-section-head kategorie-abschnitt">Händlerzuordnung</div>
-        <div class="settings-page-card">
+        </div>
+    </div>
+
+    <div id="settingsHaendlerView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsKategorienView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Händler</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsHaendlerView')" aria-label="Informationen zu Händler">ⓘ</button>
+            </div>
+            <div class="settings-page-card">
           <h3>Zuordnung hinzufügen</h3>
           <label for="merchantRuleName">Händlername</label><input id="merchantRuleName" maxlength="200" placeholder="z. B. Little Tokyo" autocomplete="off">
           <label for="merchantRuleArea">Bereich</label><select id="merchantRuleArea" onchange="updateMerchantRuleCategories()"><option value="">Bereich auswählen</option><option value="Haushalt">Haushalt</option><option value="Freizeit">Freizeit</option></select>
           <label for="merchantRuleCategory">Kategorie</label><select id="merchantRuleCategory"><option value="">Kategorie auswählen</option></select>
           <button id="merchantRuleSave" type="button" onclick="saveMerchantRule()">Zuordnung speichern</button><div id="merchantRuleStatus" class="settings-note" role="status" aria-live="polite"></div>
         </div>
-        <div class="settings-page-card"><h3>Eigene Zuordnungen</h3><div id="merchantRuleList"></div></div>
-        <div class="settings-page-card"><details><summary>Automatisch erkannte Händler</summary><div id="merchantBuiltinList"></div></details></div>
-      </div>
+            <div class="settings-page-card"><h3>Eigene Zuordnungen</h3><div id="merchantRuleList"></div></div>
+            <div class="settings-page-card"><details><summary>Automatisch erkannte Händler</summary><div id="merchantBuiltinList"></div></details></div>
+        </div>
     </div>
 
     <!-- ===================== EINSTELLUNGEN: SCHNELLEINGABE ===================== -->
     <div id="settingsQuickAddView" class="settings-subpage hidden">
         <div class="container">
             <div class="topbar">
-                <button class="back-btn" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <button class="back-btn" type="button" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
                 <h2 style="flex:1;">Schnelleingabe</h2>
-            <button class="page-info-button" type="button" onclick="openPageInfo('settingsQuickAddView')" aria-label="Informationen zu Schnelleingabe">ⓘ</button>
+            </div>
+            <div class="settings-menu">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsQuickBereicheView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h11M4 12h11M4 18h7M19 5v14m-2-2 2 2 2-2" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Bereiche &amp; Reihenfolge</span><span id="settingsQuickBereicheMenuSub" class="settings-menu-sub">Was unter „+“ erscheint</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsQuickFavoritenView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Startseiten-Favoriten</span><span class="settings-menu-sub">Kacheln für „Schnell hinzufügen“</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsQuickBetraegeView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-wallet"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Schnellbeträge</span><span id="settingsQuickBetraegeMenuSub" class="settings-menu-sub">Vier Beträge zum Antippen</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsQuickBereicheView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsQuickAddView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Bereiche &amp; Reihenfolge</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsQuickBereicheView')" aria-label="Informationen zu Bereiche &amp; Reihenfolge">ⓘ</button>
             </div>
             <div class="settings-page-card">
                 
-                <h3>Bereiche & Reihenfolge</h3>
                 <div id="quickAddSettingsList" class="quick-fav-list"></div>
             </div>
+        </div>
+    </div>
+
+    <div id="settingsQuickFavoritenView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsQuickAddView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Startseiten-Favoriten</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsQuickFavoritenView')" aria-label="Informationen zu Startseiten-Favoriten">ⓘ</button>
+            </div>
             <div class="settings-page-card">
-                <h3>Startseiten-Favoriten</h3>
                 <div id="homeQuickFavoriteSettings" class="quick-fav-list"></div>
                 <button type="button" class="settings-secondary" onclick="openHomeQuickFavoritePicker()">Schnellzugriff hinzufügen</button>
             </div>
+        </div>
+    </div>
+
+    <div id="settingsQuickBetraegeView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsQuickAddView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Schnellbeträge</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsQuickBetraegeView')" aria-label="Informationen zu Schnellbeträge">ⓘ</button>
+            </div>
             <div class="settings-page-card">
-                <h3>Schnellbeträge</h3>
                 
                 <div class="quick-amount-settings-grid">
                     <input id="quickAmount1" type="text" inputmode="decimal" aria-label="Schnellbetrag 1">
@@ -498,26 +576,42 @@
     <div id="settingsDesignView" class="settings-subpage hidden">
         <div class="container">
             <div class="topbar">
-                <button class="back-btn" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <button class="back-btn" type="button" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
                 <h2 style="flex:1;">Design &amp; Gesten</h2>
-            <button class="page-info-button" type="button" onclick="openPageInfo('settingsDesignView')" aria-label="Informationen zu Design">ⓘ</button>
+            </div>
+            <div class="settings-menu">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsStartseiteView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-house"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Startseite</span><span id="settingsStartMenuSub" class="settings-menu-sub">Klassisch</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsFarbmodusView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M12 3v18M12 7l6-1M12 12h9M12 17l6 1" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Design</span><span id="settingsDesignMenuSub" class="settings-menu-sub">Systemeinstellung verwenden</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsButtonsView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a4 4 0 0 0 4-4c0-5-4-8-9-8Z" /><path d="M7 9h.01M11 6h.01M16 8h.01M6 13h.01" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Buttons</span><span class="settings-menu-sub">Farben für Buttons, Schalter und Haken</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsGesturesView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-5-5 5 5-5 5" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Gesten</span><span id="settingsGesturesMenuSub" class="settings-menu-sub">Rechts-Swipe: Aus</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsStartseiteView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsDesignView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Startseite</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsStartseiteView')" aria-label="Informationen zu Startseite">ⓘ</button>
             </div>
             <div class="settings-page-card">
-                
-                <div class="design-choice-list">
-                    <button type="button" class="design-choice" data-design-mode="system" onclick="setDesignMode('system')">
-                        <span class="design-choice-main"><span class="design-choice-title">Automatisch</span><span class="design-choice-sub">Folgt der Systemeinstellung</span></span><span class="design-choice-check"></span>
-                    </button>
-                    <button type="button" class="design-choice" data-design-mode="dunkel" onclick="setDesignMode('dunkel')">
-                        <span class="design-choice-main"><span class="design-choice-title">Dunkel</span><span class="design-choice-sub">Immer dunkles Erscheinungsbild</span></span><span class="design-choice-check"></span>
-                    </button>
-                    <button type="button" class="design-choice" data-design-mode="hell" onclick="setDesignMode('hell')">
-                        <span class="design-choice-main"><span class="design-choice-title">Hell</span><span class="design-choice-sub">Immer helles Erscheinungsbild</span></span><span class="design-choice-check"></span>
-                    </button>
-                </div>
-            </div>
-            <div class="settings-page-card">
-                <h3>Startseite</h3>
                 <div class="design-choice-list">
                     <button type="button" class="design-choice" data-start-design="klassisch"
                         onclick="setStartDesign('klassisch')">
@@ -539,8 +633,41 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="settingsFarbmodusView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsDesignView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Design</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsFarbmodusView')" aria-label="Informationen zu Design">ⓘ</button>
+            </div>
             <div class="settings-page-card">
-                <h3>Button-, Schalter- & Hakenfarben</h3>
+                
+                <div class="design-choice-list">
+                    <button type="button" class="design-choice" data-design-mode="system" onclick="setDesignMode('system')">
+                        <span class="design-choice-main"><span class="design-choice-title">Automatisch</span><span class="design-choice-sub">Folgt der Systemeinstellung</span></span><span class="design-choice-check"></span>
+                    </button>
+                    <button type="button" class="design-choice" data-design-mode="dunkel" onclick="setDesignMode('dunkel')">
+                        <span class="design-choice-main"><span class="design-choice-title">Dunkel</span><span class="design-choice-sub">Immer dunkles Erscheinungsbild</span></span><span class="design-choice-check"></span>
+                    </button>
+                    <button type="button" class="design-choice" data-design-mode="hell" onclick="setDesignMode('hell')">
+                        <span class="design-choice-main"><span class="design-choice-title">Hell</span><span class="design-choice-sub">Immer helles Erscheinungsbild</span></span><span class="design-choice-check"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsButtonsView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsDesignView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Buttons</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsButtonsView')" aria-label="Informationen zu Buttons">ⓘ</button>
+            </div>
+            <div class="settings-page-card">
                 
                 <div class="action-color-grid">
                     <div class="action-color-row"><span>Alle Buttons, Schalter & Haken</span><input id="actionColorCommon" type="color" value="#3498db" aria-label="Alle Buttons, Schalter und Haken färben" oninput="previewCommonActionColor(this.value)"></div>
@@ -556,7 +683,16 @@
                 </div>
                 <div id="actionColorStatus" class="action-color-status"></div>
             </div>
-            <div class="settings-section-head kategorie-abschnitt">Gesten</div>
+        </div>
+    </div>
+
+    <div id="settingsGesturesView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsDesignView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Gesten</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsGesturesView')" aria-label="Informationen zu Gesten">ⓘ</button>
+            </div>
             <div class="settings-page-card">
                 <label for="rightSwipeAction">Nach rechts wischen</label>
                 <select id="rightSwipeAction" onchange="setRightSwipeAction(this.value)">
@@ -568,11 +704,6 @@
                 </select>
                 
             </div>
-            <div class="settings-page-card">
-                <h3>Ausgeblendete Einträge</h3>
-                
-                <button class="settings-secondary" type="button" onclick="openHiddenArchive()" style="background:#3a3a3c;"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-archive"></use></svg>Ausgeblendete verwalten</button>
-            </div>
         </div>
     </div>
 
@@ -580,12 +711,37 @@
     <div id="settingsBackupView" class="settings-subpage hidden">
         <div class="container">
             <div class="topbar">
-                <button class="back-btn" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <button class="back-btn" type="button" onclick="openSettings()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
                 <h2 style="flex:1;">Daten &amp; Sicherung</h2>
-            <button class="page-info-button" type="button" onclick="openPageInfo('settingsBackupView')" aria-label="Informationen zu Daten &amp; Sicherung">ⓘ</button>
+            </div>
+            <div class="settings-menu">
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsSicherungView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-archive"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Sicherungsstände</span><span id="settingsSicherungMenuSub" class="settings-menu-sub">Stände auf dem Server</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsBackupDateiView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h13l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8M14 5v2" /></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Backup-Datei</span><span class="settings-menu-sub">Als Datei sichern oder einspielen</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+                <button class="settings-menu-item" type="button" onclick="openSettingsSeite('settingsLoeschenView')">
+                    <span class="settings-menu-icon"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg></span>
+                    <span class="settings-menu-main"><span class="settings-menu-title">Alle Einträge löschen</span><span class="settings-menu-sub">Einstellungen bleiben erhalten</span></span>
+                    <span class="settings-menu-chevron"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-chevron"></use></svg></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsSicherungView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsBackupView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Sicherungsstände</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsSicherungView')" aria-label="Informationen zu Sicherungsstände">ⓘ</button>
             </div>
             <div class="settings-page-card" id="storageV2Card">
-                <h3>Sicherungsstände</h3>
                 <p id="storageV2Status" class="settings-note" aria-live="polite"></p>
                 <p class="settings-note">Buchungen werden auf diesem Gerät gespeichert und bei Verbindung einzeln abgeglichen. Die letzten 14 Server-Sicherungsstände bleiben verfügbar.</p>
                 <button id="storageV2Create" type="button" onclick="createServerBackup()">Zusätzlichen Sicherungsstand erstellen</button>
@@ -600,20 +756,39 @@
                 <p class="settings-note">Übernimm deinen aktuellen Serverstand auf ein neues Gerät.</p>
                 <button class="settings-secondary" type="button" onclick="restoreTestServerBackup()">Aktuellen Serverstand wiederherstellen</button>
             </div>
+        </div>
+    </div>
+
+    <div id="settingsBackupDateiView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsBackupView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Backup-Datei</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsBackupDateiView')" aria-label="Informationen zu Backup-Datei">ⓘ</button>
+            </div>
             <div class="settings-page-card">
-                <h3>Backup-Datei</h3>
                 <p class="settings-note">Alle Buchungen und Einstellungen als Datei sichern oder aus einer Datei übernehmen.</p>
                 
                 <button onclick="exportBackup()"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-income"></use></svg>Datei exportieren</button>
                 <p class="action-notice">Ein Datei-Import ersetzt deine aktuellen App-Daten und wird anschließend synchronisiert.</p>
                 <button class="settings-secondary" onclick="document.getElementById('backupImportInput')?.click()" style="background:#3a3a3c;"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-archive"></use></svg>Datei importieren</button>
                 <input id="backupImportInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(event)">
-                <div id="backupStatus" class="settings-note" style="margin-top:10px;"></div>
+                <div id="backupStatus" class="settings-note backup-status" role="status" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsLoeschenView" class="settings-subpage hidden">
+        <div class="container">
+            <div class="topbar">
+                <button class="back-btn" type="button" onclick="openSettingsSeite('settingsBackupView')" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-back"></use></svg></button>
+                <h2 style="flex:1;">Alle Einträge löschen</h2>
+                <button class="page-info-button" type="button" onclick="openPageInfo('settingsLoeschenView')" aria-label="Informationen zu Alle Einträge löschen">ⓘ</button>
             </div>
             <div class="settings-page-card">
-                <h3>Alle Einträge löschen</h3>
                 <p class="action-notice">Alle Einträge werden gelöscht.</p>
                 <button class="settings-secondary" type="button" onclick="exportBackup('alles')" style="background:#3a3a3c;"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-income"></use></svg>Vorher Backup erstellen</button>
+                <div class="settings-note backup-status" role="status"></div>
                 <button class="settings-danger" type="button" onclick="deleteAllAppEntries()" style="background:#c0392b;"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#alltag-delete"></use></svg>Alle Einträge löschen</button>
                 <div id="deleteAllEntriesStatus" class="settings-note" role="status" aria-live="polite" style="margin-top:10px;"></div>
             </div>
@@ -657,6 +832,7 @@
                         <input id="globalArchivBis" type="date" aria-label="Bis" onchange="renderGlobalArchiv()">
                     </div>
                 </div>
+                <button type="button" onclick="openHiddenArchive()" style="background:#3a3a3c;">Ausgeblendete Einträge anzeigen</button>
                 <button onclick="resetGlobalArchivFilter()" style="background:#3a3a3c;">Filter zurücksetzen</button>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
                     <button onclick="exportGlobalArchiv()" style="margin:0;"><svg class="alltag-icon" aria-hidden="true"><use href="#alltag-income"></use></svg>Exportieren</button>
@@ -690,6 +866,19 @@
             <div id="weekPreviewList" class="week-preview-list"></div>
             <div id="weekPreviewTotalRow" class="week-preview-total"><span>Noch frei bis Gehalt</span><span id="weekPreviewTotal">0,00 €</span></div>
             <button onclick="closeWeekPreview()" style="background:#3a3a3c; margin-top:14px;">Schließen</button>
+        </div>
+    </div>
+
+    <!-- ===================== BUCHUNGEN EINES TAGES (Startseite "Wochentage") ===================== -->
+    <div id="dayBookingsSheet" class="sheet-backdrop hidden" onclick="if(event.target===this) closeTagesBuchungen()"
+        onkeydown="if(event.key==='Escape') closeTagesBuchungen()">
+        <div class="add-sheet" role="dialog" aria-modal="true" aria-labelledby="dayBookingsTitle">
+            <h3 id="dayBookingsTitle"></h3>
+            <div id="dayBookingsList" class="day-bookings-list"></div>
+            <div class="week-preview-total"><span>Zusammen</span><span id="dayBookingsTotal">0,00 €</span></div>
+            <div id="dayBookingsPlannedRow" class="day-bookings-planned hidden"><span>Davon vorher eingeplant, nicht im Balken</span><span
+                    id="dayBookingsPlanned">0,00 €</span></div>
+            <button id="dayBookingsClose" type="button" onclick="closeTagesBuchungen()" style="background:#3a3a3c; margin-top:14px;">Schließen</button>
         </div>
     </div>
 
@@ -1150,44 +1339,44 @@
     </div>
 
 
-    <script src="./js/core/dateninitialisierung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/core/speicherung-backup.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/rueckgaengig.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/erinnerungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/core/formatierung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/wiederholungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/gehalt.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/navigation.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/eintragsaktionen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/einstellungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/archiv.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/wochenbudget.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/schnelleingabe.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/geplante-ausgaben.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/sparen-investieren.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/reise-waehrung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/reise-budget-kurs.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/reisen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/fixkosten.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/listen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/versicherungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/berechnungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/verschieben.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/einnahmen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/haushalt.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/freizeit.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/formulare.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/alltag-kategorien.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/kategorien/alltag-gemeinsam.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/ausgabenarchiv.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/faelligkeiten.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/zeitraeume.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/budget/prognose.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/statistik.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/budget/uebersicht.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/app/aktualisierung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/eingabehilfen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/app/start.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+    <script src="./js/core/dateninitialisierung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/core/speicherung-backup.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/rueckgaengig.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/erinnerungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/core/formatierung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/wiederholungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/gehalt.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/navigation.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/eintragsaktionen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/einstellungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/archiv.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/wochenbudget.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/schnelleingabe.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/geplante-ausgaben.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/sparen-investieren.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/reise-waehrung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/reise-budget-kurs.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/reisen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/fixkosten.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/listen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/versicherungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/berechnungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/verschieben.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/einnahmen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/haushalt.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/freizeit.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/formulare.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/alltag-kategorien.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/kategorien/alltag-gemeinsam.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/ausgabenarchiv.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/faelligkeiten.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/zeitraeume.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/budget/prognose.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/statistik.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/budget/uebersicht.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/app/aktualisierung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/eingabehilfen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/app/start.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 
 
     <div id="undoToast" class="undo-toast hidden" role="status" aria-live="polite">
@@ -1314,11 +1503,11 @@
 </dialog>
 
     <!-- ===== UPDATE: SWIPE NACH LINKS FUER EINTRAG-AKTIONEN ===== -->
-    <link rel="stylesheet" href="./css/bedienung.css?v=main-backup-teile-v7" media="print" data-app-style onload="this.dataset.loaded='true'" onerror="this.dataset.failed='true'">
-    <script src="./js/ui/wischgesten.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+    <link rel="stylesheet" href="./css/bedienung.css?v=main-backup-teile-v9" media="print" data-app-style onload="this.dataset.loaded='true'" onerror="this.dataset.failed='true'">
+    <script src="./js/ui/wischgesten.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 
-    <script src="./js/ui/tab-wischen-animation.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-    <script src="./js/ui/zurueckwischen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+    <script src="./js/ui/tab-wischen-animation.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+    <script src="./js/ui/zurueckwischen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 
 <dialog id="freshCostDialog" aria-labelledby="freshCostName">
 <header class="fc-head"><button type="button" class="fc-back" onclick="cancelEditFreshKosten()" aria-label="Zurück"><svg class="alltag-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#alltag-back"></use></svg></button><div><h2 id="freshCostName" tabindex="-1"></h2><p>Monatliche Fixkosten</p></div></header>
@@ -1364,10 +1553,10 @@
   <div id="paymentReviewError" role="alert" class="payment-review-error"></div>
   <div id="serverPaymentReview"></div>
 </dialog>
-<script src="./js/server/haendler.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/server/reise-zahlungen.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/zahlungsbestaetigung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/server/synchronisierung.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+<script src="./js/server/haendler.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/server/reise-zahlungen.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/zahlungsbestaetigung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/server/synchronisierung.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 <div id="paymentImportedNotice" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Gemeinsame Navigation in Kategorien (aus der Übersicht) -->
     <nav id="categoryBottomNav" class="bottom-nav" aria-label="Hauptnavigation">
@@ -1377,8 +1566,8 @@
         <button type="button" data-main-tab="statistics" onclick="openStatistik()"><span class="nav-icon"><svg class="alltag-icon" aria-hidden="true"><use href="#alltag-chart"></use></svg></span>Statistik</button>
         <button type="button" data-main-tab="reisen" onclick="openReisen()"><span class="nav-icon"><svg class="alltag-icon" aria-hidden="true"><use href="#alltag-plane"></use></svg></span>Reisen</button>
     </nav>
-<script src="./js/ui/reiseansicht.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
-<script src="./js/ui/ansicht-speichern.js?v=main-backup-teile-v7" type="application/x-kostentracker"></script>
+<script src="./js/ui/reiseansicht.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
+<script src="./js/ui/ansicht-speichern.js?v=main-backup-teile-v9" type="application/x-kostentracker"></script>
 </body>
 
 </html>

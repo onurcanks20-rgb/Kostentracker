@@ -141,7 +141,7 @@ Kostentracker.module({
                 });
 
             if (!versicherungenSortiert.length && context.repository.view.Versicherungen.length > 0 && !suche) {
-                div.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👁️‍🗨️</div><div class="empty-state-title">Alle Versicherungen sind ausgeblendet</div><div class="empty-state-text">Unter Einstellungen → Gesten → Ausgeblendete verwalten kannst du sie wieder einblenden.</div></div>`;
+                div.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👁️‍🗨️</div><div class="empty-state-title">Alle Versicherungen sind ausgeblendet</div><div class="empty-state-text">Unter Einstellungen → Archiv → Ausgeblendete Einträge anzeigen kannst du sie wieder einblenden.</div></div>`;
             }
 
             let letzteVersicherungsGruppe = null;
